@@ -23,11 +23,15 @@ for k, m in meta.items():
             c[a] = round(c.get(a, 0) + v, 4)
             if 'k' in d: kk[a] = kk.get(a, 0) + d['k'].get(n, 0)
         else: miss.add(n)
+    vv = {}
+    for n, v in (d.get('v') or {}).items():
+        a = a2(n)
+        if a: vv[a] = vv.get(a, 0) + v
     arts = []
     for t, u, dom, cn, dt in d['a'][:6]:
         f = datetime.date(int(dt[:4]), int(dt[4:6]), int(dt[6:8]))
         arts.append({'t': ' '.join(t.split()).replace(' ,', ',').replace(' :', ':'), 'u': u.replace(':443/', '/'), 'd': dom, 'c': a2(cn) or cn, 'f': f.strftime('%d/%m/%Y')})
-    out[k] = {'n': m['n'], 'd': m['d'], 'q': m['q'], 'c': c, 'w': d.get('w'), 'a': arts, 'edmo': m.get('edmo'), 'en': m.get('edmoNota'), 'ej': m.get('ej', []), 'nE': m.get('nE'), 'dE': m.get('dE'), 'enE': m.get('enE'), 'ejE': m.get('ejE', []), 'k': kk or None, 'fu': d.get('fuente', 'api')}
+    out[k] = {'n': m['n'], 'd': m['d'], 'q': m['q'], 'c': c, 'w': d.get('w'), 'a': arts, 'edmo': m.get('edmo'), 'en': m.get('edmoNota'), 'ej': m.get('ej', []), 'nE': m.get('nE'), 'dE': m.get('dE'), 'enE': m.get('enE'), 'ejE': m.get('ejE', []), 'k': kk or None, 'v': vv or None, 'fu': d.get('fuente', 'api')}
 def fd(s): return datetime.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
 ks = [k for k in out if k in src and src[k].get('from')]
 fr = min(fd(src[k]['from']) for k in ks); to = max(fd(src[k]['to']) for k in ks)
