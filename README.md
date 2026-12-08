@@ -26,6 +26,7 @@ Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3,
 - `index.html`: la plataforma (Leaflet 1.9.4 desde cdnjs).
 - `mundo.json`, `indice.json`, `narrativas.json`: datos que carga la página.
 - `datos/`: datos intermedios (`idx.txt` índice calculado, `meta2.json` narrativas del sondeo, `gdelt.json` cobertura GDELT).
+- `scripts/indice.py`: calcula `indice.json` desde `datos/vdem_dsp_v8.csv` (extracto de V-Dem DSP v8) y `datos/rsf_AAAA.csv` (RSF), con el margen de incertidumbre de V-Dem y el contraste con `datos/fotn_2026.csv` (Freedom on the Net 2026) y `datos/mli_2026.csv` (Media Literacy Index 2026), que no entran en la puntuación.
 - `scripts/`: conversión de fronteras (`geo.py`, Natural Earth 1:10m vía world-atlas, simplificado) y montaje de datos (`build.py`, `nar.py`).
 
 ## Límites

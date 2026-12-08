@@ -10,6 +10,7 @@ try:
     prev = json.loads(subprocess.run(['git', 'show', 'HEAD:narrativas.json'], capture_output=True, text=True).stdout or '{}')
 except Exception: prev = {}
 for a, d in idx.items():
+    if a == '_': continue
     if a not in ISO: errores.append(f'índice: código de país desconocido {a}')
     for k in 'igepr':
         v = d.get(k)
