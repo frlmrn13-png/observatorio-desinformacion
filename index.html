@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
  #mapw{height:55vh;position:sticky;top:0;z-index:1}
  #side{position:relative;z-index:2;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;margin-top:-14px;min-height:60vh}
  #body{overflow:visible}#leg .ramp{width:120px}}
+.leaflet-interactive:focus{outline:none}.leaflet-overlay-pane path{vector-effect:non-scaling-stroke}
 </style>
 </head>
 <body>
@@ -153,7 +154,7 @@ const nv=a=>nar&&NAR[nar]&&NAR[nar].c[a]!=null?NAR[nar].c[a]:null;
 const nsc=v=>{if(v==null)return null;const m=Math.max(...Object.values(NAR[nar].c));return 100*Math.sqrt(v/m)};
 const avg=k=>{const v=Object.values(IDX).filter(d=>d.c>=50&&d[k]!=null).map(d=>d[k]);return Math.round(v.reduce((a,b)=>a+b,0)/v.length)};
 function fill(a){if(view==='indice'){const v=val(a);return v==null?'#2b2b2b':ramp(RISK,v)}const v=nsc(nv(a));return v==null?'#2b2b2b':ramp(COV,v)}
-function style(f){const a=f.properties.a,on=a&&a===sel;return{fillColor:fill(a),fillOpacity:1,color:on?'#ffffff':'#0b0b0b',weight:on?2.4:.6}}
+function style(f){const a=f.properties.a,on=a&&a===sel;return{fillColor:fill(a),fillOpacity:sel&&!on?.7:1,color:on?'#ffffff':'#0b0b0b',weight:on?1.8:.5,lineJoin:'round'}}
 function legend(){if(view==='indice'){$('legT').textContent=LAY.find(l=>l.k===lay).n;$('ramp').style.background='linear-gradient(90deg,#e6f5c8,#f6d98a,#ff9a6a,#ff6f59,#c43024)';$('l0').textContent='0 menos';$('l1').textContent='100 más'}
  else{const sin=!Object.keys(NAR[nar].c||{}).length;$('legT').textContent='Cobertura: '+NAR[nar].n+(sin?' (sin datos aún)':'');$('ramp').style.background='linear-gradient(90deg,#345470,#5896c8,#bee2fa)';$('l0').textContent='poca';$('l1').textContent='mucha'}}
 const rows=(list,fmt,col)=>`<ol class="rk">${list.map(([a,v],i)=>{const c=col(v);return`<li><button data-a="${a}"><span class="n">${i+1}</span><span class="nm">${esc(NM(a))}</span><span class="mini"><i style="width:${c.w}%;background:${c.c}"></i></span><span class="v">${fmt(v)}</span></button></li>`}).join('')}</ol>`;
@@ -188,7 +189,7 @@ function render(){
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
  $('sub').textContent=view==='indice'?'Exposición a la desinformación por país, de 0 a 100 · datos de 2025':'Narrativas detectadas por los verificadores y su cobertura en los medios';
  $('body').innerHTML=sel?country():home();$('body').scrollTop=0;
- if(layer)layer.setStyle(style);legend()}
+ if(layer){layer.setStyle(style);if(sel&&byA[sel])byA[sel].bringToFront()}legend()}
 $('body').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='bk'){sel=null;render();return}
  if(t.dataset.o){ord=t.dataset.o;render();return}
@@ -212,12 +213,12 @@ Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(
  IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');if(location.hash==='#narrativas')view='narrativas';
  if(!window.L)throw 0;
  const small=innerWidth<760;
- map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false}).setView([28,12],small?1:2);
+ map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
  L.control.zoom({position:'topleft'}).addTo(map);
  map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem · RSF · GDELT');
- layer=L.geoJSON(geo,{style,onEachFeature:(f,l)=>{const a=f.properties.a;if(a)byA[a]=l;
+ layer=L.geoJSON(geo,{style,smoothFactor:.4,onEachFeature:(f,l)=>{const a=f.properties.a;if(a)byA[a]=l;
   l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;let v;if(view==='indice'){v=a?val(a):null;v=v==null?'sin datos':v}else{v=a?nv(a):null;v=v==null?'sin datos':pct(v)}return`${esc(n)} · ${v}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
-  l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>layer.resetStyle(l),click:()=>{if(a){go(a,false);if(small)$('side').scrollIntoView({behavior:'smooth'})}}})}}).addTo(map);
+  l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>{layer.resetStyle(l);if(sel&&byA[sel])byA[sel].bringToFront()},click:()=>{if(a){go(a,false);if(small)$('side').scrollIntoView({behavior:'smooth'})}}})}}).addTo(map);
  const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('mapw'));
  $('load').remove();render()}).catch(()=>{$('load').textContent='No se pudo cargar el mapa. Recarga la página.'});
 }

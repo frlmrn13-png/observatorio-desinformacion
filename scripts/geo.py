@@ -3,12 +3,27 @@ sys.path.insert(0, '/tmp/obs/pylib')
 import pycountry
 d = json.load(open(sys.argv[1]))
 sx, sy = d['transform']['scale']; tx, ty = d['transform']['translate']
+TOL = float(sys.argv[3]) if len(sys.argv) > 3 else 0
+def dp(pts, t):
+    if t <= 0 or len(pts) < 3: return pts
+    keep = [False]*len(pts); keep[0] = keep[-1] = True
+    st = [(0, len(pts)-1)]
+    while st:
+        a, b = st.pop(); ax, ay = pts[a]; bx, by = pts[b]
+        dx, dy = bx-ax, by-ay; L = (dx*dx+dy*dy) ** .5
+        best, bi = -1, -1
+        for i in range(a+1, b):
+            px, py = pts[i]
+            d = abs(dy*(px-ax) - dx*(py-ay))/L if L else ((px-ax)**2+(py-ay)**2) ** .5
+            if d > best: best, bi = d, i
+        if best > t: keep[bi] = True; st += [(a, bi), (bi, b)]
+    return [p for p, k in zip(pts, keep) if k]
 arcs = []
 for a in d['arcs']:
     x = y = 0; pts = []
     for dx, dy in a:
-        x += dx; y += dy; pts.append([round(x*sx+tx, 2), round(y*sy+ty, 2)])
-    arcs.append(pts)
+        x += dx; y += dy; pts.append([round(x*sx+tx, 3), round(y*sy+ty, 3)])
+    arcs.append(dp(pts, TOL))
 def arc(i): return arcs[i] if i >= 0 else arcs[~i][::-1]
 def ring(idx):
     pts = []
