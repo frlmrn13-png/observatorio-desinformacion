@@ -4,224 +4,222 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Observatorio de desinformación</title>
-<meta name="claude:search" content="Plataforma interactiva de observatorio de desinformación sobre un mapamundi a pantalla completa con zoom y arrastre. Cada país tiene un índice de exposición a la desinformación de 0 a 100 con datos reales del V-Dem Digital Society Project y de RSF, con filtros explicados en lenguaje llano, buscador, ficha del país, ranking y metodología. Una segunda vista recoge las narrativas más verificadas según los informes de EDMO y cuánto las cubren los medios de cada país según GDELT.">
+<meta name="claude:search" content="Plataforma interactiva de observatorio de desinformación en tonos negros: un mapamundi con zoom a la izquierda y un panel lateral a la derecha. Cada país tiene una puntuación de exposición a la desinformación de 0 a 100 con datos reales de V-Dem y RSF, con capas explicadas en lenguaje llano, buscador, ranking y ficha por país. Una segunda vista recoge las narrativas más verificadas según los informes de EDMO y su cobertura por país según GDELT.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: sala de control de un observatorio; sobria, precisa, cada cifra con su fuente.
-   IDEA: una consola de vigilancia sobre el planeta: el mapa lo ocupa todo y los paneles flotan encima.
-   PICTURE: el mapamundi a pantalla completa, coloreado por exposición, navegable con zoom.
-   COLOUR and TYPE: océano verde noche #0b2622, tierra sin datos gris, rampa lima→coral→granate para el riesgo, azul para cobertura; Inter Tight + Inter.
-   LAYOUT: mapa a sangre; arriba izquierda la consola (vista, capas, buscador); derecha la ficha del país; abajo leyenda y botones de ranking y metodología. */
-:root{color-scheme:light dark;--sea:light-dark(#cfe0dc,#0b2622);--card:light-dark(rgba(255,255,255,.96),rgba(14,26,24,.95));--ink:light-dark(#10201d,#e8efe9);--mut:light-dark(#4d5f5b,#9fb1ab);--line:light-dark(#d9e2df,#2a3835);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--land:light-dark(#b9c4c1,#33423f);--blue:light-dark(#1f5f8b,#7fb6dd);--sh:0 6px 24px rgba(0,0,0,.18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: herramienta de análisis sobria; una cosa a la vez, cifras grandes, explicaciones cortas.
+   IDEA: un atlas en una sala a oscuras: el mapa a la izquierda, la página de consulta a la derecha.
+   PICTURE: el mapamundi coloreado ocupa todo el espacio que deja el panel.
+   COLOUR and TYPE: gama de negros (#0a0a0a a #2b2b2b), blanco para el texto, rampa lima→coral→granate para riesgo, azul para cobertura; Inter Tight + Inter.
+   LAYOUT: rejilla mapa | panel de 400px; el panel cambia de contenido; metodología en un modal; en móvil, mapa arriba y panel debajo. */
+:root{color-scheme:dark;--bg:#0b0b0b;--panel:#121212;--sea:#070707;--ink:#f2f2f2;--mut:#9a9a9a;--line:#262626;--soft:#1c1c1c;--acc:#ffffff;--land:#2b2b2b;--blue:#7fb6dd}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden}
-body{background:var(--sea);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-#map{position:fixed;inset:0;background:var(--sea)}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+#mapw{position:relative;min-height:0}
+#map{position:absolute;inset:0;background:var(--sea)}
 .leaflet-container{background:var(--sea);font:inherit}
-.leaflet-control-attribution{background:var(--card)!important;color:var(--mut)!important;font-size:11px}.leaflet-control-attribution a{color:inherit}
-.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line);width:36px;height:36px;line-height:36px}
-.leaflet-tooltip.tt{background:#10201d;color:#fff;border:0;border-radius:4px;font:13px Inter,sans-serif;padding:5px 9px;box-shadow:none}.leaflet-tooltip.tt:before{display:none}
-.card{background:var(--card);border-radius:10px;box-shadow:var(--sh);backdrop-filter:blur(6px)}
-#con{position:fixed;top:12px;right:12px;max-height:calc(100vh - 24px);overflow:auto;width:360px;max-width:calc(100vw - 24px);padding:16px;z-index:1000}
-#con h1{font-size:22px}#con .sub{font-size:13px;color:var(--mut);margin-top:4px}
-.tabs{display:flex;background:light-dark(#eef3f1,#1c2a27);border-radius:8px;padding:3px;margin-top:12px}
-.tabs button{flex:1;font:600 14px Inter,sans-serif;min-height:40px;border:0;border-radius:6px;background:transparent;color:var(--mut);cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--g);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chips button{font:500 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--g)}
-.srch{margin-top:12px;position:relative}
-.srch input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
-#sug{position:absolute;left:0;right:0;top:46px;list-style:none;margin:0;padding:4px;max-height:260px;overflow:auto;z-index:5}
-#sug li{padding:9px 10px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between}#sug li:hover,#sug li.on{background:light-dark(#eef3f1,#1c2a27)}
-#con .note{font-size:12px;color:var(--mut);margin:10px 0 0}
-#exp{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:light-dark(#f1f6f4,#1c2a27)}#exp strong{display:block;font-size:13px}
-#fic{position:fixed;top:12px;left:12px;bottom:12px;width:360px;padding:20px;z-index:1000;overflow:auto;transform:translateX(calc(-100% - 24px));transition:transform .25s}
-#fic.open{transform:none}
-.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:transparent;color:var(--ink);font-size:22px;cursor:pointer;border-radius:6px}
-.big{font:700 64px/1 "Inter Tight",sans-serif;margin-top:10px}.small{font-size:13px;color:var(--mut)}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:12px;margin-top:8px}
-.row{margin-top:14px}.row .l{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.bar{position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:5px}.bar i{display:block;height:100%;border-radius:4px;background:var(--coral)}.bar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.55}
-.hl{list-style:none;padding:0;margin:8px 0 0}.hl li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.hl a{color:inherit}.hl .small{display:block}
-#leg{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;padding:10px 14px;z-index:900;font-size:12px;color:var(--mut)}
-#leg .ramp{height:10px;width:220px;border-radius:2px;margin:6px 0 4px}#leg .ends{display:flex;justify-content:space-between}
-#act{display:flex;gap:8px;margin-top:12px}#act button{flex:1}
-#act button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--g);color:#fff;cursor:pointer;box-shadow:var(--sh)}
-.sheet{position:fixed;inset:auto 384px 28px auto;width:min(560px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:20px;z-index:1100;display:none}.sheet.open{display:block}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#eef3f1,#1c2a27)}
-.seg{display:flex;gap:6px;margin:10px 0}.seg button{font:500 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
-.sheet h3{font-size:16px;margin-top:16px}.sheet p,.sheet li{font-size:14px}.sheet ul{padding-left:18px}.sheet a{color:inherit}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-#load{position:fixed;inset:0;display:grid;place-items:center;z-index:2000;color:var(--mut);pointer-events:none}
+.leaflet-bar{border:1px solid var(--line)!important}.leaflet-bar a{background:var(--panel);color:var(--ink);border-color:var(--line);width:34px;height:34px;line-height:34px}.leaflet-bar a:hover{background:var(--soft);color:#fff}
+.leaflet-control-attribution{background:rgba(11,11,11,.8)!important;color:var(--mut)!important;font-size:11px}.leaflet-control-attribution a{color:inherit}
+.leaflet-tooltip.tt{background:#fff;color:#0b0b0b;border:0;border-radius:6px;font:13px Inter,sans-serif;padding:5px 9px;box-shadow:0 2px 8px rgba(0,0,0,.4)}.leaflet-tooltip.tt:before{display:none}
+#leg{position:absolute;left:12px;bottom:12px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mut)}
+#leg #legT{color:var(--ink)}#leg .ramp{height:8px;width:180px;border-radius:4px;margin:6px 0 3px}#leg .ends{display:flex;justify-content:space-between}
+#side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--panel)}
+.sh{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.sh h1{font-size:19px}.sh p{margin:3px 0 0;font-size:12.5px;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px;margin-top:14px}
+.tabs button{border:0;background:none;border-radius:6px;min-height:34px;font-weight:600;font-size:14px;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:#fff;color:#0b0b0b}
+.srch{position:relative;margin-top:10px}
+.srch input{width:100%;font:15px Inter,sans-serif;min-height:40px;padding:0 12px 0 34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.srch input::placeholder{color:#6f6f6f}
+.srch svg{position:absolute;left:11px;top:12px;width:16px;height:16px;color:var(--mut)}
+#sug{position:absolute;left:0;right:0;top:44px;list-style:none;margin:0;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:20;max-height:280px;overflow:auto}
+#sug li{padding:8px 10px;border-radius:6px;display:flex;justify-content:space-between;cursor:pointer}#sug li.on,#sug li:hover{background:#2a2a2a}
+#body{flex:1;overflow-y:auto;padding:0 20px 20px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.sec{padding:18px 0;border-bottom:1px solid var(--line)}.sec:last-child{border-bottom:0}
+.lab{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 8px;letter-spacing:.01em}
+.opt{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:9px 12px;margin:2px 0}
+.opt:hover{background:var(--soft)}
+.opt[aria-pressed=true]{background:var(--soft);border-color:#333}
+.opt b{font-weight:500;display:flex;gap:10px;align-items:baseline}.opt b::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid #666;transform:translateY(-1px)}.opt[aria-pressed=true] b::before{border-color:#fff;background:#fff}
+.opt[aria-pressed=true] b{font-weight:600}.opt b span{flex:1}.opt b em{font-style:normal;color:var(--mut);font-size:13px;font-weight:500}
+.opt small{display:block;color:var(--mut);font-size:13px;margin:4px 0 0 19px;line-height:1.45}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px}.seg button{border:0;background:none;border-radius:4px;padding:3px 10px;font-size:12.5px;color:var(--mut)}.seg button[aria-pressed=true]{background:#fff;color:#0b0b0b}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.rk{list-style:none;margin:0;padding:0}
+.rk li button{display:grid;grid-template-columns:20px minmax(0,1fr) 70px 44px;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 6px;border-radius:6px}
+.rk li button:hover{background:var(--soft)}
+.rk .n{color:#6f6f6f;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini{height:5px;border-radius:3px;background:#262626;overflow:hidden}.mini i{display:block;height:100%;border-radius:3px}
+.back{border:0;background:none;color:var(--mut);padding:16px 0 0;font-size:13px}.back:hover{color:#fff}
+.hero{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+.hero h2{font-size:28px}
+.score{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.score .big{font:700 60px/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:12px;color:#0b0b0b;white-space:nowrap}
+.meta{font-size:13px;color:var(--mut);margin:8px 0 0}.meta b{color:var(--ink)}
+.fac{padding:9px 0}.fac .t{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}.fac .t b{font-variant-numeric:tabular-nums}
+.fac small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.bar{position:relative;height:6px;border-radius:3px;background:#262626;margin-top:7px}.bar i{display:block;height:100%;border-radius:3px}.bar em{position:absolute;top:-4px;width:2px;height:14px;background:#fff;opacity:.6;border-radius:1px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.months div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.months b{display:block;font:700 22px/1.1 "Inter Tight",sans-serif}.months span{font-size:12px;color:var(--mut)}
+.ul{margin:0;padding-left:18px}.ul li{font-size:14px;margin:6px 0;color:#d9d9d9}
+.hl{list-style:none;padding:0;margin:0}.hl li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.hl li:first-child{border-top:0;padding-top:0}.hl a{color:var(--ink);text-decoration-color:#555}.hl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+.sf{padding:10px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6f6f6f}
+.link{border:0;background:none;color:#fff;font-weight:600;font-size:13px;padding:6px 0;text-decoration:underline;text-decoration-color:#555;text-underline-offset:3px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(640px,calc(100vw - 24px));width:100%;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.mh h2{font-size:20px}
+.mb{padding:4px 22px 22px;max-height:70vh;overflow:auto}.mb h3{font-size:15px;margin:20px 0 6px}.mb p{font-size:14.5px;color:#d9d9d9;margin:0}.mb a{color:#fff}
+.x{border:0;background:none;width:36px;height:36px;border-radius:8px;font-size:20px;color:var(--mut)}.x:hover{background:var(--soft);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600}td:nth-child(2){white-space:nowrap}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:600;pointer-events:none}
 @media(max-width:760px){
- #con{width:auto;left:12px;padding:12px}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.chips button{flex:none}.tabs,.chips,.srch{margin-top:8px}#con h1{font-size:18px}#con .sub,#con .note{display:none}
- #fic{top:auto;left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:14px 14px 0 0;transform:translateY(105%)}#fic.open{transform:none}
- #leg{bottom:76px;left:12px;transform:none}#leg .ramp{width:150px}#act{position:fixed;left:12px;right:12px;bottom:16px;z-index:900;margin:0}#con{max-height:none;overflow:visible}
- .sheet{inset:auto 0 0 0;width:auto;max-height:75vh;border-radius:14px 14px 0 0}.big{font-size:52px}}
-@media(prefers-reduced-motion:reduce){#fic{transition:none}}
+ body{display:block;height:auto;overflow:auto}
+ #mapw{height:55vh;position:sticky;top:0;z-index:1}
+ #side{position:relative;z-index:2;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;margin-top:-14px;min-height:60vh}
+ #body{overflow:visible}#leg .ramp{width:120px}}
 </style>
 </head>
 <body>
-<div id="map" role="application" aria-label="Mapamundi interactivo"></div>
-<div id="load">Cargando mapamundi…</div>
+<div id="mapw"><div id="map" role="application" aria-label="Mapamundi interactivo"></div><div id="load">Cargando mapa…</div>
+  <div id="leg"><div id="legT"></div><div class="ramp" id="ramp"></div><div class="ends"><span id="l0"></span><span id="l1"></span></div></div></div>
 
-<section id="con" class="card" aria-label="Controles">
-  <h1>Observatorio de desinformación</h1>
-  <p class="sub" id="sub"></p>
-  <div class="tabs" role="group" aria-label="Vista"><button data-v="indice">Índice por país</button><button data-v="narrativas">Narrativas</button></div>
-  <div class="chips" id="chips" role="group" aria-label="Qué mostrar en el mapa"></div><p id="exp"></p>
-  <div class="srch"><input id="q" type="search" placeholder="Buscar un país…" autocomplete="off" aria-label="Buscar un país"><ul id="sug" class="card" hidden></ul></div>
-  <p class="note" id="note"></p>
-  <div id="act"><button id="bR">Ranking</button><button id="bM">Metodología</button></div>
-</section>
+<aside id="side">
+  <div class="sh">
+    <h1>Observatorio de desinformación</h1>
+    <p id="sub"></p>
+    <div class="tabs" role="group" aria-label="Vista"><button data-v="indice">Países</button><button data-v="narrativas">Narrativas</button></div>
+    <div class="srch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="q" type="search" placeholder="Buscar un país" autocomplete="off" aria-label="Buscar un país"><ul id="sug" hidden></ul></div>
+  </div>
+  <div id="body" aria-live="polite"></div>
+  <div class="sf"><span>V-Dem · RSF · EDMO · GDELT</span><button class="link" id="bM">Metodología y fuentes</button></div>
+</aside>
 
-<aside id="fic" class="card" aria-live="polite"><button class="x" id="fx" aria-label="Cerrar ficha">×</button><div id="ficb"></div></aside>
-
-<div id="leg" class="card"><div id="legT"></div><div class="ramp" id="ramp"></div><div class="ends"><span id="l0"></span><span id="l1"></span></div></div>
-
-<section id="rk" class="card sheet" aria-label="Ranking"><button class="x" data-close="rk" aria-label="Cerrar">×</button><h2 id="rkT" style="font-size:20px;padding-right:40px"></h2>
-  <div class="seg" id="ord"><button data-o="d" aria-pressed="true">Más altos</button><button data-o="a" aria-pressed="false">Más bajos</button></div>
-  <table><thead><tr id="rkH"></tr></thead><tbody id="rkB"></tbody></table><p class="small" id="rkN"></p></section>
-
-<section id="mt" class="card sheet" aria-label="Metodología"><button class="x" data-close="mt" aria-label="Cerrar">×</button>
-  <h2 style="font-size:20px;padding-right:40px">Cómo se calcula</h2>
-  <p>Cada indicador se convierte en percentil entre todos los países con dato (0 = el menos expuesto, 100 = el más expuesto). Se promedian dentro de cada factor y los factores se combinan con pesos fijos. Hace falta al menos la mitad de los ocho indicadores para puntuar. El índice es relativo: compara países entre sí.</p>
-  <table><thead><tr><th>Factor</th><th>Peso</th><th>Indicadores (2025)</th></tr></thead><tbody id="pil"></tbody></table>
-  <h3>Fuentes</h3><ul>
-   <li><a href="https://digitalsocietyproject.org/data/">V-Dem Digital Society Project v8</a> (marzo de 2026), encuesta a expertos, datos de 2025 y 2024.</li>
-   <li><a href="https://rsf.org/en/index">Clasificación Mundial de Libertad de Prensa RSF 2026</a> y 2025.</li>
-   <li><a href="https://edmo.eu/">EDMO</a>, informes mensuales n.º 3, 4 y 5 (agosto, septiembre y octubre de 2026): de ahí salen las narrativas, por su peso en las verificaciones.</li>
-   <li><a href="https://www.gdeltproject.org/">GDELT DOC 2.0</a>: cobertura de noticias en línea de todo el mundo, para las narrativas.</li>
-   <li>Fronteras: Natural Earth 1:50m, dominio público.</li></ul>
-  <h3>Límites</h3><ul>
-   <li>V-Dem refleja la valoración de expertos y puede tener sesgos culturales.</li>
-   <li>Aún no hay un factor de bulos verificados en redes ni de alfabetización mediática.</li>
-   <li>En narrativas, cubrir no es difundir: cuenta también desmentidos. En países con pocos medios monitorizados, unas pocas noticias pesan mucho.</li>
-   <li>Mensajería cerrada (WhatsApp, Telegram privado) queda fuera.</li></ul></section>
+<dialog id="mt" aria-labelledby="mtT">
+  <div class="mh"><h2 id="mtT">Metodología y fuentes</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div>
+  <div class="mb">
+    <h3>Puntuación de exposición</h3>
+    <p>Mide lo expuesto que está el entorno informativo de cada país, de 0 (lo mínimo) a 100 (lo máximo). Cada indicador se convierte en un percentil entre todos los países y se combinan cuatro factores con estos pesos. Es una medida relativa: compara países entre sí. Hacen falta al menos 4 de los 8 indicadores para puntuar.</p>
+    <table><thead><tr><th>Factor</th><th>Peso</th><th>Datos</th></tr></thead><tbody id="pil"></tbody></table>
+    <h3>Narrativas</h3>
+    <p>Salen de un sondeo de los informes mensuales de EDMO, la red europea de verificadores: unas 4.500 verificaciones de agosto a octubre de 2026. Se eligieron las de más peso y las que aparecen entre los bulos más difundidos. El mapa de cada narrativa mide cuánto la cubren los medios de cada país según GDELT (últimos 3 meses), desmentidos incluidos.</p>
+    <h3>Fuentes</h3>
+    <ul class="ul">
+      <li><a href="https://digitalsocietyproject.org/data/">V-Dem Digital Society Project v8</a>, datos de 2024 y 2025.</li>
+      <li><a href="https://rsf.org/en/index">Clasificación Mundial de Libertad de Prensa de RSF</a>, 2025 y 2026.</li>
+      <li><a href="https://edmo.eu/">EDMO</a>, informes mensuales n.º 3, 4 y 5 de 2026.</li>
+      <li><a href="https://www.gdeltproject.org/">GDELT DOC 2.0</a>.</li>
+      <li>Fronteras: Natural Earth 1:50m.</li></ul>
+    <h3>Límites</h3>
+    <ul class="ul">
+      <li>V-Dem se basa en valoraciones de expertos y puede tener sesgos culturales.</li>
+      <li>Aún no incluye bulos verificados en redes ni alfabetización mediática por país.</li>
+      <li>EDMO cubre sobre todo Europa; GDELT cubre mejor los países con muchos medios digitales.</li>
+      <li>La mensajería cerrada (WhatsApp, Telegram privado) queda fuera.</li></ul>
+  </div>
+</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const PIL=[
- {k:'g',n:'Bulos del propio gobierno',w:.25,q:'¿Miente el gobierno a su población? Mide cuántas veces el gobierno del país difunde información falsa o engañosa, dentro y fuera de sus fronteras.',s:'V-Dem: v2smgovdom, v2smgovab'},
- {k:'e',n:'Bulos desde otros países',w:.20,q:'¿Le atacan desde fuera? Mide cuántas veces gobiernos extranjeros lanzan campañas de desinformación o anuncios engañosos dirigidos a ese país.',s:'V-Dem: v2smfordom, v2smforads'},
- {k:'p',n:'Bulos de partidos y crispación',w:.25,q:'¿Mienten los políticos y está la sociedad enfrentada? Mide la desinformación y el discurso de odio de partidos y candidatos, y lo dividida que está la sociedad.',s:'V-Dem: v2smpardom, v2smpolhate, v2smpolsoc'},
- {k:'r',n:'Falta de libertad de prensa',w:.30,q:'¿Pueden los periodistas contrastar y desmentir? Cuanta menos libertad de prensa, más fácil es que los bulos circulen sin respuesta.',s:'Puntuación RSF 2026'}];
-const LAY=[{k:'i',n:'Puntuación total',q:'Resumen de los cuatro factores. 0 = el país menos expuesto a la desinformación, 100 = el más expuesto.'},...PIL.map(p=>({k:p.k,n:p.n,q:p.q}))];
+ {k:'g',n:'Bulos del propio gobierno',s:'El gobierno difunde información falsa',q:'Con qué frecuencia el gobierno del país difunde información falsa o engañosa, dentro y fuera de sus fronteras.',w:.25,src:'V-Dem: v2smgovdom, v2smgovab'},
+ {k:'e',n:'Bulos desde otros países',s:'Campañas de gobiernos extranjeros',q:'Con qué frecuencia gobiernos extranjeros lanzan campañas de desinformación o anuncios engañosos contra el país.',w:.20,src:'V-Dem: v2smfordom, v2smforads'},
+ {k:'p',n:'Bulos de partidos y crispación',s:'Desinformación y odio de partidos, sociedad dividida',q:'Desinformación y discurso de odio de partidos y candidatos, y lo polarizada que está la sociedad.',w:.25,src:'V-Dem: v2smpardom, v2smpolhate, v2smpolsoc'},
+ {k:'r',n:'Falta de libertad de prensa',s:'Poca libertad para informar y desmentir',q:'Cuanta menos libertad tienen los periodistas, más fácil es que los bulos circulen sin respuesta.',w:.30,src:'RSF 2026'}];
+const LAY=[{k:'i',n:'Puntuación total',q:'Resume los cuatro factores. 0 = el país menos expuesto, 100 = el más expuesto.'},...PIL];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const dn=(()=>{try{return new Intl.DisplayNames(['es'],{type:'region'})}catch(e){return null}})();
 const NM=a=>{if(a==='XS')return'Somalilandia';try{return(dn&&dn.of(a))||a}catch(e){return a}};
-const RISK=[[0,[230,245,200]],[25,[246,217,138]],[45,[255,154,106]],[65,[255,111,89]],[100,[163,38,27]]],COV=[[0,[220,234,245]],[50,[127,182,221]],[100,[17,64,110]]];
+const RISK=[[0,[230,245,200]],[25,[246,217,138]],[45,[255,154,106]],[65,[255,111,89]],[100,[196,48,36]]],COV=[[0,[52,84,112]],[50,[88,150,200]],[100,[190,226,250]]];
 const ramp=(st,v)=>{for(let i=1;i<st.length;i++){const[a,ca]=st[i-1],[b,cb]=st[i];if(v<=b){const t=(v-a)/(b-a);return`rgb(${ca.map((x,j)=>Math.round(x+(cb[j]-x)*t)).join(',')})`}}return`rgb(${st.at(-1)[1].join(',')})`};
-const band=v=>v==null?['sin datos suficientes','var(--land)']:v<25?['exposición baja','#e6f5c8']:v<45?['exposición moderada','#f6d98a']:v<65?['exposición alta','#ff9a6a']:['exposición muy alta','#ff6f59'];
-const fmt=v=>v>=1?v.toFixed(2).replace('.',',')+' %':v>=.01?v.toFixed(3).replace('.',',')+' %':'<0,01 %';
+const band=v=>v<25?'Exposición baja':v<45?'Exposición moderada':v<65?'Exposición alta':'Exposición muy alta';
+const pct=v=>v>=1?v.toFixed(1).replace('.',',')+' %':v>=.01?v.toFixed(2).replace('.',',')+' %':'<0,01 %';
+const MES=['Agosto','Septiembre','Octubre'];
 let view='indice',lay='i',nar=null,sel=null,ord='d',IDX={},NAR={},layer=null,map=null,byA={};
-let css=getComputedStyle(document.documentElement);
-const landC=()=>{const d=document.documentElement.dataset.theme;const dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;return dark?'#33423f':'#b9c4c1'};
 const val=a=>{const d=IDX[a];return d&&d.c>=50?d[lay]:null};
 const nv=a=>nar&&NAR[nar]&&NAR[nar].c[a]!=null?NAR[nar].c[a]:null;
 const nsc=v=>{if(v==null)return null;const m=Math.max(...Object.values(NAR[nar].c));return 100*Math.sqrt(v/m)};
 const avg=k=>{const v=Object.values(IDX).filter(d=>d.c>=50&&d[k]!=null).map(d=>d[k]);return Math.round(v.reduce((a,b)=>a+b,0)/v.length)};
-function fill(a){if(view==='indice'){const v=val(a);return v==null?landC():ramp(RISK,v)}const v=nsc(nv(a));return v==null?landC():ramp(COV,v)}
-function style(f){const a=f.properties.a,on=a&&a===sel;return{fillColor:fill(a),fillOpacity:1,color:on?'#10201d':'rgba(11,38,34,.55)',weight:on?2.2:.6}}
-function ui(){
- document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+function fill(a){if(view==='indice'){const v=val(a);return v==null?'#2b2b2b':ramp(RISK,v)}const v=nsc(nv(a));return v==null?'#2b2b2b':ramp(COV,v)}
+function style(f){const a=f.properties.a,on=a&&a===sel;return{fillColor:fill(a),fillOpacity:1,color:on?'#ffffff':'#0b0b0b',weight:on?2.4:.6}}
+function legend(){if(view==='indice'){$('legT').textContent=LAY.find(l=>l.k===lay).n;$('ramp').style.background='linear-gradient(90deg,#e6f5c8,#f6d98a,#ff9a6a,#ff6f59,#c43024)';$('l0').textContent='0 menos';$('l1').textContent='100 más'}
+ else{const sin=!Object.keys(NAR[nar].c||{}).length;$('legT').textContent='Cobertura: '+NAR[nar].n+(sin?' (sin datos aún)':'');$('ramp').style.background='linear-gradient(90deg,#345470,#5896c8,#bee2fa)';$('l0').textContent='poca';$('l1').textContent='mucha'}}
+const rows=(list,fmt,col)=>`<ol class="rk">${list.map(([a,v],i)=>{const c=col(v);return`<li><button data-a="${a}"><span class="n">${i+1}</span><span class="nm">${esc(NM(a))}</span><span class="mini"><i style="width:${c.w}%;background:${c.c}"></i></span><span class="v">${fmt(v)}</span></button></li>`}).join('')}</ol>`;
+function home(){
+ if(view==='indice'){
+  const L=LAY.find(l=>l.k===lay);
+  const list=Object.keys(IDX).map(a=>[a,val(a)]).filter(x=>x[1]!=null).sort((x,y)=>ord==='d'?y[1]-x[1]:x[1]-y[1]).slice(0,10);
+  return `<div class="sec"><p class="lab">Qué colorea el mapa</p>${LAY.map(l=>`<button class="opt" data-k="${l.k}" aria-pressed="${l.k===lay}"><b><span>${l.n}</span></b>${l.k===lay?`<small>${l.q}</small>`:''}</button>`).join('')}</div>
+  <div class="sec"><div class="rh"><p class="lab" style="margin:0">Ranking · ${esc(L.n.toLowerCase())}</p><div class="seg" id="ord"><button data-o="d" aria-pressed="${ord==='d'}">Más expuestos</button><button data-o="a" aria-pressed="${ord==='a'}">Menos</button></div></div>
+  ${rows(list,v=>v,v=>({w:v,c:ramp(RISK,v)}))}<p class="note">${Object.values(IDX).filter(d=>d.c>=50).length} países con datos. Pulsa uno para ver su ficha.</p></div>`}
  const ks=Object.keys(NAR).filter(k=>k!=='_');
- if(view==='indice'){$('sub').textContent='¿Hasta qué punto está cada país expuesto a la desinformación? De 0 a 100, con datos reales de 2025. Elige qué mostrar:';
-  $('chips').innerHTML=LAY.map(l=>`<button data-k="${l.k}" aria-pressed="${l.k===lay}">${l.n}</button>`).join('');
-  const L0=LAY.find(l=>l.k===lay);$('exp').hidden=false;$('exp').innerHTML=`<strong>${L0.n}</strong>${L0.q}`;
-  $('note').textContent='Fuentes: V-Dem Digital Society Project v8 y RSF 2026. Arrastra para moverte, rueda o pellizco para hacer zoom, clic en un país para ver su ficha.';
-  $('legT').textContent=LAY.find(l=>l.k===lay).n;$('ramp').style.background='linear-gradient(90deg,#e6f5c8,#f6d98a,#ff9a6a,#ff6f59,#a3261b)';$('l0').textContent='0 baja';$('l1').textContent='100 muy alta'}
- else{$('sub').textContent='Las narrativas de desinformación más verificadas en los últimos tres meses. Elige una:';
-  $('chips').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===nar}">${esc(NAR[k].n)}</button>`).join('');
-  $('exp').hidden=true;
-  $('note').textContent='Narrativas: sondeo de los informes de verificadores de EDMO (agosto a octubre de 2026). Mapa: cobertura en medios según GDELT.';
-  $('legT').textContent='Cuota de cobertura';$('ramp').style.background='linear-gradient(90deg,#dceaf5,#7fb6dd,#11406e)';$('l0').textContent='poca';$('l1').textContent='mucha'}}
-function paint(){ui();if(layer)layer.setStyle(style);ficha();if($('rk').classList.contains('open'))rank()}
-let shut=false;
-const MES=['agosto','septiembre','octubre'];
-function narCard(N){const has=Object.keys(N.c).length>0;
- return `<p style="font-size:15px;margin-top:12px">${esc(N.d)}</p>
- <p class="small" style="margin:16px 0 4px"><strong>De dónde sale.</strong> Sondeo de los informes mensuales de EDMO, la red europea de verificadores (35 organizaciones de la UE y 16 de fuera): unas 4.500 verificaciones de agosto a octubre de 2026.</p>
- ${N.edmo?`<p class="small" style="margin:10px 0 0">${N.en?esc(N.en):'Peso en las verificaciones de la UE'}</p>${N.edmo.map((v,i)=>`<div class="row" style="margin-top:6px"><div class="l"><span>${MES[i]}</span><strong>${v} %</strong></div><div class="bar"><i style="width:${Math.min(100,v*4)}%;background:var(--blue)"></i></div></div>`).join('')}`:''}
- ${N.ej.length?`<p class="small" style="margin:16px 0 0">Ejemplos de bulos verificados</p><ul class="hl">${N.ej.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
- <p class="small" style="margin:16px 0 0"><strong>El mapa.</strong> ${has?`Cuánto hablan de esta narrativa los medios de cada país (GDELT, ${esc(NAR._.periodo)}). Incluye desmentidos.`:'La cobertura por país en GDELT aún no está descargada para esta narrativa; se añadirá en la próxima actualización.'}</p>
- ${N.a.length?`<p class="small" style="margin:16px 0 0">Titulares de ejemplo</p><ul class="hl">${N.a.map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a><span class="small">${esc(x.d)} · ${esc(NM(x.c))} · ${esc(x.f)}</span></li>`).join('')}</ul>`:''}
- <p class="small" style="margin-top:10px">Búsqueda en GDELT: ${esc(N.q)}</p>`}
-function ficha(){const b=$('ficb');
- if(view==='narrativas'){const N=NAR[nar];if(shut&&!sel){$('fic').classList.remove('open');return}$('fic').classList.add('open');
-  if(!sel){b.innerHTML=`<p class="small">Narrativa</p><h2 style="font-size:26px;padding-right:40px">${esc(N.n)}</h2>${narCard(N)}`;return}
-  const v=nv(sel);
-  b.innerHTML=`<p class="small">Narrativa · ${esc(N.n)}</p><h2 style="font-size:26px;padding-right:40px">${esc(NM(sel))}</h2>
-  <div class="big" style="font-size:44px">${v==null?'—':fmt(v)}</div><p class="small">${v==null?'Sin cobertura registrada en GDELT para este país.':'de las noticias de sus medios monitorizadas por GDELT tratan esta narrativa (media diaria)'}</p>
-  ${v!=null?`<div class="row"><div class="bar"><i style="width:${nsc(v)||0}%;background:var(--blue)"></i></div></div>`:''}
-  ${IDX[sel]&&IDX[sel].c>=50?`<p class="small" style="margin-top:10px">Puntuación total de exposición del país: <strong>${IDX[sel].i}</strong></p>`:''}
-  ${narCard(N)}`;return}
- if(!sel){$('fic').classList.remove('open');return}$('fic').classList.add('open');
- const d=IDX[sel];if(!d){b.innerHTML=`<h2 style="font-size:26px;padding-right:40px">${esc(NM(sel))}</h2><p class="small" style="margin-top:10px">Sin datos en V-Dem ni RSF para este territorio.</p>`;return}
- const ok=d.c>=50,v=ok?d[lay]:null,[bt,bc]=band(v);
- b.innerHTML=`<p class="small">${LAY.find(l=>l.k===lay).n} · 2025</p><h2 style="font-size:26px;padding-right:40px">${esc(NM(sel))}</h2>
- <div class="big">${v??'—'}</div><span class="pill" style="background:${bc};color:#10201d">${bt}</span>
- ${ok&&d.t!=null?`<p class="small" style="margin-top:8px">${d.t>0?'▲ +':d.t<0?'▼ ':''}${d.t} puntos de índice frente a 2024</p>`:''}
- <p class="small" style="margin:18px 0 0">Los cuatro factores (la raya marca la media mundial)</p>
- ${PIL.map(q=>`<div class="row"><div class="l"><span>${q.n}</span><strong>${d[q.k]??'—'}</strong></div><div class="bar"><i style="width:${d[q.k]||0}%"></i><b style="left:${avg(q.k)}%"></b></div><div class="small">${q.q}</div></div>`).join('')}
- <p class="small" style="margin-top:16px">${d.s!=null?`RSF 2026: ${d.s.toFixed(1).replace('.',',')} sobre 100 · `:''}Indicadores con dato: ${d.c} %</p>`}
-function rank(){document.querySelectorAll('#ord button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===ord));
- let rows;if(view==='indice'){const ln=LAY.find(l=>l.k===lay).n.toLowerCase();$('rkT').textContent=(ord==='d'?'Más expuestos':'Menos expuestos')+': '+ln;
-  $('rkH').innerHTML='<th>#</th><th>País</th><th>Valor</th><th>Índice</th><th>Vs 2024</th>';
-  rows=Object.keys(IDX).map(a=>[a,val(a)]).filter(x=>x[1]!=null).sort((x,y)=>ord==='d'?y[1]-x[1]:x[1]-y[1]).slice(0,25);
-  $('rkB').innerHTML=rows.map(([a,v],i)=>`<tr data-a="${a}"><td class="n">${i+1}</td><td>${esc(NM(a))}</td><td class="n"><strong>${v}</strong></td><td class="n">${IDX[a].i}</td><td class="n">${IDX[a].t==null?'—':(IDX[a].t>0?'+':'')+IDX[a].t}</td></tr>`).join('');
-  $('rkN').textContent=`${Object.values(IDX).filter(d=>d.c>=50).length} países con puntuación. Pulsa una fila para ir al país.`}
- else{const N=NAR[nar];$('rkT').textContent=(ord==='d'?'Dónde más se cubre':'Dónde menos se cubre')+': '+N.n;
-  $('rkH').innerHTML='<th>#</th><th>País de los medios</th><th>Cuota</th><th>Índice</th>';
-  if(!Object.keys(N.c).length){$('rkB').innerHTML='';$('rkN').textContent='La cobertura por país de esta narrativa aún no está descargada.';return}
-  rows=Object.entries(N.c).sort((x,y)=>ord==='d'?y[1]-x[1]:x[1]-y[1]).slice(0,25);
-  $('rkB').innerHTML=rows.map(([a,v],i)=>`<tr data-a="${a}"><td class="n">${i+1}</td><td>${esc(NM(a))}</td><td class="n">${fmt(v)}</td><td class="n">${IDX[a]&&IDX[a].c>=50?IDX[a].i:'—'}</td></tr>`).join('');
-  $('rkN').textContent='Cuota: porcentaje de las noticias de ese país monitorizadas por GDELT que encajan con la búsqueda.'}}
-function go(a,fly){sel=a;paint();const l=byA[a];if(fly&&l&&map){const pad=innerWidth<760?[20,20]:[60,60];map.flyToBounds(l.getBounds(),{padding:pad,maxZoom:5,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.8})}}
-function setView(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);paint()}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(view==='indice')lay=b.dataset.k;else{nar=b.dataset.k;shut=false}paint()});
-$('fx').addEventListener('click',()=>{if(!sel)shut=true;sel=null;paint()});
-$('bR').addEventListener('click',()=>{$('mt').classList.remove('open');$('rk').classList.toggle('open');rank()});
-$('bM').addEventListener('click',()=>{$('rk').classList.remove('open');$('mt').classList.toggle('open')});
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.remove('open')));
-$('ord').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ord=b.dataset.o;rank()}});
-$('rkB').addEventListener('click',e=>{const r=e.target.closest('tr');if(r){if(innerWidth<760)$('rk').classList.remove('open');go(r.dataset.a,true)}});
-$('pil').innerHTML=PIL.map(p=>`<tr><td><strong>${p.n}</strong></td><td class="n">${Math.round(p.w*100)} %</td><td>${p.s}</td></tr>`).join('');
-let opts=[],hi=0;const q=$('q'),sug=$('sug');
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function showSug(){const t=norm(q.value.trim());if(!t){sug.hidden=true;return}
- opts=[...new Set([...Object.keys(IDX),...Object.keys(byA)])].filter(a=>a).map(a=>[a,NM(a)]).filter(([a,n])=>norm(n).includes(t)).sort((x,y)=>x[1].localeCompare(y[1],'es')).slice(0,8);hi=0;
- sug.innerHTML=opts.length?opts.map(([a,n],i)=>`<li data-a="${a}" class="${i===hi?'on':''}"><span>${esc(n)}</span><span class="small">${val(a)??''}</span></li>`).join(''):'<li class="small">Sin resultados</li>';sug.hidden=false}
-q.addEventListener('input',showSug);
-q.addEventListener('keydown',e=>{if(sug.hidden||!opts.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;[...sug.children].forEach((li,i)=>li.classList.toggle('on',i===hi))}else if(e.key==='Enter'){pickS(opts[hi][0])}else if(e.key==='Escape'){sug.hidden=true}});
-sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-a]');if(li){e.preventDefault();pickS(li.dataset.a)}});
+ return `<div class="sec"><p class="lab">Narrativas más verificadas · ago-oct 2026</p>${ks.map(k=>{const x=NAR[k];return`<button class="opt" data-k="${k}" aria-pressed="${k===nar}"><b><span>${esc(x.n)}</span>${x.edmo?`<em>${x.edmo[2]} %</em>`:''}</b>${k===nar?`<small>${esc(x.d)}</small>`:''}</button>`}).join('')}<p class="note">El porcentaje es su peso en las verificaciones de octubre (EDMO).</p></div>${narDetail(NAR[nar])}`}
+function narDetail(N){const has=Object.keys(N.c).length>0;
+ const top=Object.entries(N.c).sort((x,y)=>y[1]-x[1]).slice(0,8);
+ return `${N.edmo?`<div class="sec"><p class="lab">${N.en?esc(N.en[0].toUpperCase()+N.en.slice(1)):'Peso en las verificaciones de la UE'}</p><div class="months">${N.edmo.map((v,i)=>`<div><b>${v} %</b><span>${MES[i]}</span></div>`).join('')}</div></div>`:''}
+ ${N.ej.length?`<div class="sec"><p class="lab">Ejemplos de bulos verificados</p><ul class="ul">${N.ej.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ <div class="sec"><p class="lab">Dónde más la cubren los medios</p>${has?rows(top,pct,v=>({w:nsc(v),c:ramp(COV,nsc(v))}))+`<p class="note">Porcentaje de noticias de cada país que tratan la narrativa, desmentidos incluidos (GDELT, ${esc(NAR._.periodo)}).</p>`:'<p class="note" style="margin:0">La cobertura por país de esta narrativa aún se está descargando de GDELT.</p>'}</div>
+ ${N.a.length?`<div class="sec"><p class="lab">Titulares de ejemplo</p><ul class="hl">${N.a.slice(0,4).map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a><small>${esc(x.d)} · ${esc(NM(x.c))}</small></li>`).join('')}</ul></div>`:''}`}
+function country(){const back=`<button class="back" id="bk">← ${view==='indice'?'Todos los países':'Volver a la narrativa'}</button>`;
+ if(view==='narrativas'){const N=NAR[nar],v=nv(sel);
+  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(N.n)}</p><div class="score"><span class="big" style="font-size:44px">${v==null?'—':pct(v)}</span></div><p class="meta">${v==null?'Sin cobertura registrada en GDELT.':'de las noticias de sus medios tratan esta narrativa (media diaria, GDELT).'}</p>
+  ${IDX[sel]&&IDX[sel].c>=50?`<p class="meta">Puntuación de exposición del país: <b>${IDX[sel].i}</b></p>`:''}</div>${narDetail(N)}`}
+ const d=IDX[sel];if(!d)return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">No hay datos de V-Dem ni de RSF para este territorio.</p></div>`;
+ const ok=d.c>=50,v=ok?d[lay]:null,L=LAY.find(l=>l.k===lay);
+ const delta=ok&&d.t!=null?(d.t===0?'Igual que en 2024':`${d.t>0?'▲ Sube':'▼ Baja'} ${Math.abs(d.t)} ${Math.abs(d.t)===1?'punto':'puntos'} frente a 2024`):'';
+ return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(L.n)} · 2025</p>
+ ${ok?`<div class="score"><span class="big">${v}</span><span class="chip" style="background:${ramp(RISK,Math.min(v,70))}">${band(v)}</span></div>${lay!=='i'?`<p class="meta">Puntuación total: <b>${d.i}</b>${delta?` · ${delta}`:''}</p>`:delta?`<p class="meta">${delta}</p>`:''}`:'<p class="meta">No hay datos suficientes para puntuar.</p>'}</div>
+ <div class="sec"><p class="lab">Los cuatro factores · la raya blanca es la media mundial</p>
+ ${PIL.map(q=>`<div class="fac"><div class="t"><span>${q.n}</span><b>${d[q.k]??'—'}</b></div><div class="bar"><i style="width:${d[q.k]||0}%;background:${d[q.k]==null?'transparent':ramp(RISK,d[q.k])}"></i><em style="left:${avg(q.k)}%"></em></div><small>${q.s}</small></div>`).join('')}
+ ${d.s!=null?`<p class="note">Puntuación RSF 2026: ${d.s.toFixed(1).replace('.',',')} sobre 100 (más alto, más libertad de prensa).</p>`:''}</div>`}
+function render(){
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ $('sub').textContent=view==='indice'?'Exposición a la desinformación por país, de 0 a 100 · datos de 2025':'Narrativas detectadas por los verificadores y su cobertura en los medios';
+ $('body').innerHTML=sel?country():home();$('body').scrollTop=0;
+ if(layer)layer.setStyle(style);legend()}
+$('body').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='bk'){sel=null;render();return}
+ if(t.dataset.o){ord=t.dataset.o;render();return}
+ if(t.dataset.a){go(t.dataset.a,true);return}
+ if(t.dataset.k){if(view==='indice')lay=t.dataset.k;else nar=t.dataset.k;render()}});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;sel=null;history.replaceState(null,'','#'+view);render();world()});
+function world(){if(map)map.flyTo([28,12],innerWidth<=760?1:2,{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.6})}
+function go(a,fly){sel=a;render();const l=byA[a];if(fly&&l&&map)map.flyToBounds(l.getBounds(),{padding:[40,40],maxZoom:4,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.8})}
+const dlg=$('mt');$('bM').addEventListener('click',()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}});$('mx').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('pil').innerHTML=PIL.map(p=>`<tr><td>${p.n}</td><td>${Math.round(p.w*100)} %</td><td>${p.src}</td></tr>`).join('');
+let opts=[],hi=0;const q=$('q'),sug=$('sug');const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+q.addEventListener('input',()=>{const t=norm(q.value.trim());if(!t){sug.hidden=true;return}
+ opts=[...new Set([...Object.keys(IDX),...Object.keys(byA)])].map(a=>[a,NM(a)]).filter(([a,n])=>norm(n).includes(t)).sort((x,y)=>x[1].localeCompare(y[1],'es')).slice(0,8);hi=0;
+ sug.innerHTML=opts.length?opts.map(([a,n],i)=>`<li data-a="${a}" class="${i?'':'on'}"><span>${esc(n)}</span><span style="color:var(--mut)">${val(a)??''}</span></li>`).join(''):'<li style="color:var(--mut)">Sin resultados</li>';sug.hidden=false});
+q.addEventListener('keydown',e=>{if(sug.hidden||!opts.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;[...sug.children].forEach((li,i)=>li.classList.toggle('on',i===hi))}else if(e.key==='Enter'){pick(opts[hi][0])}else if(e.key==='Escape')sug.hidden=true});
+sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-a]');if(li){e.preventDefault();pick(li.dataset.a)}});
 q.addEventListener('blur',()=>setTimeout(()=>sug.hidden=true,150));
-function pickS(a){q.value=NM(a);sug.hidden=true;q.blur();go(a,true)}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='indice'||h==='narrativas'){view=h;paint()}});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>paint());
-const mo=new MutationObserver(()=>paint());mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function pick(a){q.value='';sug.hidden=true;q.blur();go(a,true)}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='indice'||h==='narrativas'){view=h;sel=null;render()}});
 Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([geo,idx,nr])=>{
- IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');const h=location.hash.slice(1);if(h==='narrativas')view=h;
+ IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');if(location.hash==='#narrativas')view='narrativas';
  if(!window.L)throw 0;
  const small=innerWidth<760;
- map=L.map('map',{zoomSnap:.25,minZoom:1.25,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false}).setView([25,small?0:20],small?1.25:2.25);
- L.control.zoom({position:small?'topright':'bottomright'}).addTo(map);
- map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem DSP · RSF · GDELT');
- if(!small){const br=map.getContainer().querySelector('.leaflet-bottom.leaflet-right');if(br)br.style.marginRight='384px'}
- else{const tr=map.getContainer().querySelector('.leaflet-top.leaflet-right');if(tr)tr.style.marginTop='190px'}
+ map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false}).setView([28,12],small?1:2);
+ L.control.zoom({position:'topleft'}).addTo(map);
+ map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem · RSF · GDELT');
  layer=L.geoJSON(geo,{style,onEachFeature:(f,l)=>{const a=f.properties.a;if(a)byA[a]=l;
-  l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;if(view==='indice'){const v=a?val(a):null;return`${esc(n)}: ${v==null?'sin datos':v}`}const v=a?nv(a):null;return`${esc(n)}: ${v==null?'sin datos':fmt(v)}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
-  l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#10201d'})},mouseout:()=>layer.resetStyle(l),click:()=>{if(a)go(a,false);else{sel=null;paint()}}})}}).addTo(map);
- $('load').remove();paint()}).catch(()=>{$('load').textContent='No se pudo cargar el mapa. Recarga la página.'});
+  l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;let v;if(view==='indice'){v=a?val(a):null;v=v==null?'sin datos':v}else{v=a?nv(a):null;v=v==null?'sin datos':pct(v)}return`${esc(n)} · ${v}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
+  l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>layer.resetStyle(l),click:()=>{if(a){go(a,false);if(small)$('side').scrollIntoView({behavior:'smooth'})}}})}}).addTo(map);
+ const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('mapw'));
+ $('load').remove();render()}).catch(()=>{$('load').textContent='No se pudo cargar el mapa. Recarga la página.'});
 }
 </script>
 </body>
