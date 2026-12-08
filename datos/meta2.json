@@ -1,9 +1,148 @@
 {
-"migracion":{"n":"Inmigración","d":"Culpar a los inmigrantes de delitos, disturbios o de una supuesta «sustitución» de la población. Es la narrativa más verificada en Europa en los tres meses.","edmo":[22,14,9],"ej":["Tras la crisis de Ceuta, bulos sobre migrantes que mataban y comían animales y vídeos de vandalismo sacados de contexto.","Las protestas de octubre en Francia presentadas como una «revuelta de migrantes musulmanes».","Cifras falsas de «zonas prohibidas» en Francia y Suecia."],"q":"(migrants OR immigrants OR immigration) (fake OR hoax OR misleading OR \"fact check\" OR disinformation)"},
-"ucrania":{"n":"Guerra en Ucrania","d":"Narrativas prorrusas: Ucrania como Estado corrupto o «nazi», pánico a la movilización y ayuda europea presentada como la causa de los problemas propios.","edmo":[8,9,8],"ej":["Supuesta desaparición de 780.465 armas enviadas a Ucrania.","Un vídeo falso con logo de Le Figaro según el cual el 89 % de los franceses querría a Putin de presidente.","Vídeos engañosos o hechos con IA de ucranianos llevados a la fuerza al frente."],"q":"Ukraine (fake OR hoax OR propaganda OR disinformation OR \"fact check\")"},
-"salud":{"n":"Salud","d":"Falsos remedios, alarmas sanitarias y teorías conspirativas sobre medicamentos y vacunas (sin contar la COVID-19, que suma otro 2 a 4 %).","edmo":[7,9,6],"ej":["Curas milagrosas y alertas sanitarias inventadas.","Bulos sobre efectos de vacunas y medicamentos."],"q":"(vaccine OR vaccines OR cancer OR health) (hoax OR misinformation OR \"fact check\" OR conspiracy)"},
-"ue":{"n":"Unión Europea","d":"Mensajes contra la UE: Europa en decadencia o colapso, Bruselas como culpable y países vecinos «mejores» que la UE.","edmo":[6,5,3],"ej":["Bielorrusia presentada con mejores prestaciones sociales que Letonia o Polonia.","Afirmaciones de que los países bálticos se están derrumbando."],"q":"(\"European Union\" OR Brussels) (fake OR hoax OR disinformation OR \"fact check\")"},
-"clima":{"n":"Clima","d":"Negar el cambio climático o presentar las catástrofes con imágenes falsas o hechas con IA.","edmo":[5,4,2],"ej":["Imágenes generadas con IA de inundaciones en Nepal y Tíbet difundidas como reales."],"q":"(climate) (hoax OR misinformation OR denial OR \"fact check\")"},
-"fraude":{"n":"Fraude electoral","d":"Elecciones supuestamente amañadas o votos manipulados. No es una categoría propia en el informe, pero aparece entre los bulos más difundidos de septiembre y octubre.","edmo":null,"ej":["Brasil: elecciones «amañadas contra Bolsonaro» (octubre).","Alemania: denuncias inventadas de fraude en Sajonia-Anhalt, Berlín y Mecklemburgo, con un vídeo falso de papeletas de AfD (septiembre)."],"q":"(\"election fraud\" OR \"rigged election\" OR \"stolen election\")"},
-"ia":{"n":"Contenido hecho con IA","d":"No es un tema sino una técnica en auge: imágenes, vídeos y audios generados con inteligencia artificial para dar credibilidad a cualquiera de las narrativas anteriores.","edmo":[12,15,18],"edmoNota":"porcentaje de verificaciones sobre contenido generado con IA","ej":["Una falsa pareja de ancianos robada durante las protestas en Francia, difundida en 14 países de la UE.","Un deepfake según el cual Erdoğan reclamaba la región georgiana de Adjaria."],"q":"(deepfake OR deepfakes OR \"AI-generated\") (fake OR false OR misleading OR \"fact check\")"}
+ "migracion": {
+  "n": "Inmigración",
+  "d": "Culpar a los inmigrantes de delitos, disturbios o de una supuesta «sustitución» de la población. Es la narrativa más verificada en Europa en los tres meses.",
+  "edmo": [
+   22,
+   14,
+   9
+  ],
+  "ej": [
+   "Tras la crisis de Ceuta, bulos sobre migrantes que mataban y comían animales y vídeos de vandalismo sacados de contexto.",
+   "Las protestas de octubre en Francia presentadas como una «revuelta de migrantes musulmanes».",
+   "Cifras falsas de «zonas prohibidas» en Francia y Suecia."
+  ],
+  "q": "(migrants OR immigrants OR immigration) (fake OR hoax OR misleading OR \"fact check\" OR disinformation)",
+  "nE": "Immigration",
+  "dE": "Blaming immigrants for crime, unrest or an alleged “replacement” of the population. The most fact-checked narrative in Europe over the three months.",
+  "enE": null,
+  "ejE": [
+   "After the Ceuta crisis, hoaxes about migrants killing and eating animals and vandalism videos taken out of context.",
+   "October protests in France framed as a “revolt of Muslim migrants”.",
+   "False figures about “no-go zones” in France and Sweden."
+  ]
+ },
+ "ucrania": {
+  "n": "Guerra en Ucrania",
+  "d": "Narrativas prorrusas: Ucrania como Estado corrupto o «nazi», pánico a la movilización y ayuda europea presentada como la causa de los problemas propios.",
+  "edmo": [
+   8,
+   9,
+   8
+  ],
+  "ej": [
+   "Supuesta desaparición de 780.465 armas enviadas a Ucrania.",
+   "Un vídeo falso con logo de Le Figaro según el cual el 89 % de los franceses querría a Putin de presidente.",
+   "Vídeos engañosos o hechos con IA de ucranianos llevados a la fuerza al frente."
+  ],
+  "q": "Ukraine (fake OR hoax OR propaganda OR disinformation OR \"fact check\")",
+  "nE": "War in Ukraine",
+  "dE": "Pro-Russian narratives: Ukraine as a corrupt or “Nazi” state, panic about mobilisation, and European aid blamed for domestic problems.",
+  "enE": null,
+  "ejE": [
+   "The alleged disappearance of 780,465 weapons sent to Ukraine.",
+   "A fake video with a Le Figaro logo claiming 89% of French people would want Putin as president.",
+   "Misleading or AI-made videos of Ukrainians being forced to the front."
+  ]
+ },
+ "salud": {
+  "n": "Salud",
+  "d": "Falsos remedios, alarmas sanitarias y teorías conspirativas sobre medicamentos y vacunas (sin contar la COVID-19, que suma otro 2 a 4 %).",
+  "edmo": [
+   7,
+   9,
+   6
+  ],
+  "ej": [
+   "Curas milagrosas y alertas sanitarias inventadas.",
+   "Bulos sobre efectos de vacunas y medicamentos."
+  ],
+  "q": "(vaccine OR vaccines OR cancer OR health) (hoax OR misinformation OR \"fact check\" OR conspiracy)",
+  "nE": "Health",
+  "dE": "Fake cures, health scares and conspiracy theories about medicines and vaccines (COVID-19 excluded, which adds another 2 to 4%).",
+  "enE": null,
+  "ejE": [
+   "Miracle cures and invented health alerts.",
+   "Hoaxes about the effects of vaccines and medicines."
+  ]
+ },
+ "ue": {
+  "n": "Unión Europea",
+  "d": "Mensajes contra la UE: Europa en decadencia o colapso, Bruselas como culpable y países vecinos «mejores» que la UE.",
+  "edmo": [
+   6,
+   5,
+   3
+  ],
+  "ej": [
+   "Bielorrusia presentada con mejores prestaciones sociales que Letonia o Polonia.",
+   "Afirmaciones de que los países bálticos se están derrumbando."
+  ],
+  "q": "(\"European Union\" OR Brussels) (fake OR hoax OR disinformation OR \"fact check\")",
+  "nE": "European Union",
+  "dE": "Anti-EU messages: Europe in decline or collapse, Brussels as the culprit, and neighbouring countries “better” than the EU.",
+  "enE": null,
+  "ejE": [
+   "Belarus presented as having better social benefits than Latvia or Poland.",
+   "Claims that the Baltic states are collapsing."
+  ]
+ },
+ "clima": {
+  "n": "Clima",
+  "d": "Negar el cambio climático o presentar las catástrofes con imágenes falsas o hechas con IA.",
+  "edmo": [
+   5,
+   4,
+   2
+  ],
+  "ej": [
+   "Imágenes generadas con IA de inundaciones en Nepal y Tíbet difundidas como reales."
+  ],
+  "q": "(climate) (hoax OR misinformation OR denial OR \"fact check\")",
+  "nE": "Climate",
+  "dE": "Denying climate change or showing disasters with fake or AI-generated images.",
+  "enE": null,
+  "ejE": [
+   "AI-generated images of floods in Nepal and Tibet shared as real."
+  ]
+ },
+ "fraude": {
+  "n": "Fraude electoral",
+  "d": "Elecciones supuestamente amañadas o votos manipulados. No es una categoría propia en el informe, pero aparece entre los bulos más difundidos de septiembre y octubre.",
+  "edmo": null,
+  "ej": [
+   "Brasil: elecciones «amañadas contra Bolsonaro» (octubre).",
+   "Alemania: denuncias inventadas de fraude en Sajonia-Anhalt, Berlín y Mecklemburgo, con un vídeo falso de papeletas de AfD (septiembre)."
+  ],
+  "q": "(\"election fraud\" OR \"rigged election\" OR \"stolen election\")",
+  "nE": "Election fraud",
+  "dE": "Allegedly rigged elections or manipulated votes. Not a category of its own in the report, but among the most widespread hoaxes in September and October.",
+  "enE": null,
+  "ejE": [
+   "Brazil: elections “rigged against Bolsonaro” (October).",
+   "Germany: invented fraud claims in Saxony-Anhalt, Berlin and Mecklenburg, with a fake video of AfD ballots (September)."
+  ]
+ },
+ "ia": {
+  "n": "Contenido hecho con IA",
+  "d": "No es un tema sino una técnica en auge: imágenes, vídeos y audios generados con inteligencia artificial para dar credibilidad a cualquiera de las narrativas anteriores.",
+  "edmo": [
+   12,
+   15,
+   18
+  ],
+  "edmoNota": "porcentaje de verificaciones sobre contenido generado con IA",
+  "ej": [
+   "Una falsa pareja de ancianos robada durante las protestas en Francia, difundida en 14 países de la UE.",
+   "Un deepfake según el cual Erdoğan reclamaba la región georgiana de Adjaria."
+  ],
+  "q": "(deepfake OR deepfakes OR \"AI-generated\") (fake OR false OR misleading OR \"fact check\")",
+  "nE": "AI-made content",
+  "dE": "Not a topic but a growing technique: images, videos and audio generated with artificial intelligence to lend credibility to any of the narratives above.",
+  "enE": "share of fact-checks about AI-generated content",
+  "ejE": [
+   "A fake elderly couple robbed during the protests in France, shared in 14 EU countries.",
+   "A deepfake in which Erdoğan claimed the Georgian region of Adjara."
+  ]
+ }
 }

@@ -13,7 +13,7 @@
    IDEA: un atlas en una sala a oscuras: el mapa a la izquierda, la página de consulta a la derecha.
    PICTURE: el mapamundi coloreado ocupa todo el espacio que deja el panel.
    COLOUR and TYPE: gama de negros (#0a0a0a a #2b2b2b), blanco para el texto, rampa lima→coral→granate para riesgo, azul para cobertura; Inter Tight + Inter.
-   LAYOUT: rejilla mapa | panel de 400px; el panel cambia de contenido; metodología en un modal; en móvil, mapa arriba y panel debajo. */
+   LAYOUT: rejilla mapa | panel de 400px; el panel cambia de contenido; metodología e IA como pestañas del panel; selector ES/EN; en móvil, mapa arriba y panel debajo. */
 :root{color-scheme:dark;--bg:#0b0b0b;--panel:#121212;--sea:#070707;--ink:#f2f2f2;--mut:#9a9a9a;--line:#262626;--soft:#1c1c1c;--acc:#ffffff;--land:#2b2b2b;--blue:#7fb6dd}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -31,8 +31,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--panel)}
 .sh{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
 .sh h1{font-size:19px}.sh p{margin:3px 0 0;font-size:12.5px;color:var(--mut)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px;margin-top:14px}
-.tabs button{border:0;background:none;border-radius:6px;min-height:34px;font-weight:600;font-size:14px;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px;margin-top:14px}
+.tabs button{border:0;background:none;border-radius:6px;min-height:34px;padding:0 8px;font-weight:600;font-size:13px;color:var(--mut)}
 .tabs button[aria-pressed=true]{background:#fff;color:#0b0b0b}
 .srch{position:relative;margin-top:10px}
 .srch input{width:100%;font:15px Inter,sans-serif;min-height:40px;padding:0 12px 0 34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -75,11 +75,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
 .sf{padding:10px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6f6f6f}
 .link{border:0;background:none;color:#fff;font-weight:600;font-size:13px;padding:6px 0;text-decoration:underline;text-decoration-color:#555;text-underline-offset:3px}
-dialog{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(640px,calc(100vw - 24px));width:100%;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-.mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.mh h2{font-size:20px}
-.mb{padding:4px 22px 22px;max-height:70vh;overflow:auto}.mb h3{font-size:15px;margin:20px 0 6px}.mb p{font-size:14.5px;color:#d9d9d9;margin:0}.mb a{color:#fff}
-.x{border:0;background:none;width:36px;height:36px;border-radius:8px;font-size:20px;color:var(--mut)}.x:hover{background:var(--soft);color:#fff}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600}td:nth-child(2){white-space:nowrap}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:600;pointer-events:none}
@@ -89,6 +84,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
  #side{position:relative;z-index:2;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;margin-top:-14px;min-height:60vh}
  #body{overflow:visible}#leg .ramp{width:120px}}
 .leaflet-interactive:focus{outline:none}.leaflet-overlay-pane path{vector-effect:non-scaling-stroke}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lang{flex:none}
+.doc h3{font-size:15px;margin:22px 0 6px}.doc h3:first-child{margin-top:18px}.doc p{font-size:14px;color:#d9d9d9;margin:0 0 8px}.doc a{color:#fff}
+.doc .steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}.doc .steps li{counter-increment:s;position:relative;padding:0 0 12px 34px;font-size:14px;color:#d9d9d9}.doc .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:#fff;color:#0b0b0b;font:600 12px/22px Inter,sans-serif;text-align:center}.doc .steps b{color:var(--ink)}
+.flag{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;font-size:13.5px;color:#d9d9d9;margin-top:14px}.flag b{color:#fff}
 </style>
 </head>
 <body>
@@ -97,131 +97,182 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 
 <aside id="side">
   <div class="sh">
-    <h1>Observatorio de desinformación</h1>
+    <div class="top"><h1 id="h1">Observatorio de desinformación</h1><div class="seg lang" id="lang" role="group" aria-label="Idioma / Language"><button data-l="es">ES</button><button data-l="en">EN</button></div></div>
     <p id="sub"></p>
-    <div class="tabs" role="group" aria-label="Vista"><button data-v="indice">Países</button><button data-v="narrativas">Narrativas</button></div>
-    <div class="srch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="q" type="search" placeholder="Buscar un país" autocomplete="off" aria-label="Buscar un país"><ul id="sug" hidden></ul></div>
+    <div class="tabs" role="group" id="tabs"><button data-v="indice"></button><button data-v="narrativas"></button><button data-v="metodo"></button><button data-v="ia"></button></div>
+    <div class="srch" id="srch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="q" type="search" autocomplete="off"><ul id="sug" hidden></ul></div>
   </div>
   <div id="body" aria-live="polite"></div>
-  <div class="sf"><span>V-Dem · RSF · EDMO · GDELT</span><button class="link" id="bM">Metodología y fuentes</button></div>
+  <div class="sf"><span>V-Dem · RSF · EDMO · GDELT</span><button class="link" id="bM"></button></div>
 </aside>
-
-<dialog id="mt" aria-labelledby="mtT">
-  <div class="mh"><h2 id="mtT">Metodología y fuentes</h2><button class="x" id="mx" aria-label="Cerrar">×</button></div>
-  <div class="mb">
-    <h3>Puntuación de exposición</h3>
-    <p>Mide lo expuesto que está el entorno informativo de cada país, de 0 (lo mínimo) a 100 (lo máximo). Cada indicador se convierte en un percentil entre todos los países y se combinan cuatro factores con estos pesos. Es una medida relativa: compara países entre sí. Hacen falta al menos 4 de los 8 indicadores para puntuar.</p>
-    <p>Cada factor se mide por separado. «Bulos del propio gobierno» solo mira al Gobierno y sus organismos como fuente oficial. «Bulos de partidos y crispación» mira a todos los partidos, incluida la oposición, y el clima de odio y división. Por eso un país puede tener mucha crispación partidista y un Gobierno que casi no difunde bulos, como pasa en España.</p>
-    <table><thead><tr><th>Factor</th><th>Peso</th><th>Datos</th></tr></thead><tbody id="pil"></tbody></table>
-    <h3>Narrativas</h3>
-    <p>Salen de un sondeo de los informes mensuales de EDMO, la red europea de verificadores: unas 4.500 verificaciones de agosto a octubre de 2026. Se eligieron las de más peso y las que aparecen entre los bulos más difundidos. El mapa de cada narrativa mide cuánto la cubren los medios de cada país según GDELT (últimos 3 meses), desmentidos incluidos.</p>
-    <h3>Fuentes</h3>
-    <ul class="ul">
-      <li><a href="https://digitalsocietyproject.org/data/">V-Dem Digital Society Project v8</a>, datos de 2024 y 2025.</li>
-      <li><a href="https://rsf.org/en/index">Clasificación Mundial de Libertad de Prensa de RSF</a>, 2025 y 2026.</li>
-      <li><a href="https://edmo.eu/">EDMO</a>, informes mensuales n.º 3, 4 y 5 de 2026.</li>
-      <li><a href="https://www.gdeltproject.org/">GDELT DOC 2.0</a>.</li>
-      <li>Fronteras: Natural Earth 1:50m.</li></ul>
-    <h3>Límites</h3>
-    <ul class="ul">
-      <li>V-Dem se basa en valoraciones de expertos y puede tener sesgos culturales.</li>
-      <li>Aún no incluye bulos verificados en redes ni alfabetización mediática por país.</li>
-      <li>EDMO cubre sobre todo Europa; GDELT cubre mejor los países con muchos medios digitales.</li>
-      <li>La mensajería cerrada (WhatsApp, Telegram privado) queda fuera.</li></ul>
-  </div>
-</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const PIL=[
- {k:'g',n:'Bulos del propio gobierno',s:'Solo el Gobierno y sus organismos, como voz oficial',q:'Con qué frecuencia el Gobierno y sus organismos oficiales difunden información falsa o engañosa. No cuenta a los partidos, ni siquiera al del Gobierno cuando actúa como partido.',w:.25,src:'V-Dem: v2smgovdom, v2smgovab'},
- {k:'e',n:'Bulos desde otros países',s:'Campañas de gobiernos extranjeros',q:'Con qué frecuencia gobiernos extranjeros lanzan campañas de desinformación o anuncios engañosos contra el país.',w:.20,src:'V-Dem: v2smfordom, v2smforads'},
- {k:'p',n:'Bulos de partidos y crispación',s:'Todos los partidos, también la oposición, y el clima de odio',q:'Desinformación y discurso de odio de todos los partidos y candidatos, incluida la oposición, y lo dividida que está la sociedad. Puede ser alto aunque el Gobierno, como institución, no difunda bulos.',w:.25,src:'V-Dem: v2smpardom, v2smpolhate, v2smpolsoc'},
- {k:'r',n:'Falta de libertad de prensa',s:'Poca libertad para informar y desmentir',q:'Cuanta menos libertad tienen los periodistas, más fácil es que los bulos circulen sin respuesta.',w:.30,src:'RSF 2026'}];
-const LAY=[{k:'i',n:'Puntuación total',q:'Resume los cuatro factores. 0 = el país menos expuesto, 100 = el más expuesto.'},...PIL];
+const T={
+es:{title:'Observatorio de desinformación',tabs:['Países','Narrativas','Método','La IA'],
+ sub:{indice:'Exposición a la desinformación por país, de 0 a 100 · datos de 2025',narrativas:'Narrativas detectadas por los verificadores y su cobertura en los medios',metodo:'Qué mide el índice, de dónde salen los datos y sus límites',ia:'Qué hace la IA en este observatorio y cómo se controla'},
+ search:'Buscar un país',noRes:'Sin resultados',method:'Metodología y fuentes',loading:'Cargando mapa…',loadErr:'No se pudo cargar el mapa. Recarga la página.',
+ total:'Puntuación total',totalQ:'Resume los cuatro factores. 0 = el país menos expuesto, 100 = el más expuesto.',
+ what:'Qué colorea el mapa',rank:'Ranking',most:'Más expuestos',least:'Menos',withData:n=>`${n} países con datos. Pulsa uno para ver su ficha.`,
+ less:'0 menos',more:'100 más',cov:'Cobertura',noYet:' (sin datos aún)',few:'poca',lots:'mucha',
+ narTop:'Narrativas más verificadas · ago-oct 2026',narPct:'El porcentaje es su peso en las verificaciones de octubre (EDMO).',
+ months:['Agosto','Septiembre','Octubre'],euShare:'Peso en las verificaciones de la UE',examples:'Ejemplos de bulos verificados',where:'Dónde más la cubren los medios',
+ covNote:p=>`Porcentaje de noticias de cada país que tratan la narrativa, desmentidos incluidos (GDELT, ${p}).`,covWait:'La cobertura por país de esta narrativa aún no está disponible: GDELT está limitando las descargas. Se añadirá en cuanto termine.',
+ heads:'Titulares de ejemplo',allC:'Todos los países',backN:'Volver a la narrativa',noCov:'Sin cobertura registrada en GDELT.',covOf:'de las noticias de sus medios tratan esta narrativa (media diaria, GDELT).',
+ expo:'Puntuación de exposición del país',noData:'No hay datos de V-Dem ni de RSF para este territorio.',notEnough:'No hay datos suficientes para puntuar.',
+ same:'Igual que en 2024',up:'▲ Sube',down:'▼ Baja',pt:'punto',pts:'puntos',vs:'frente a 2024',
+ four:'Los cuatro factores · la raya blanca es la media mundial',sep:'Se miden por separado: un factor alto no sube los demás.',
+ rsf:v=>`Puntuación RSF 2026: ${v} sobre 100 (más alto, más libertad de prensa).`,bands:['Exposición baja','Exposición moderada','Exposición alta','Exposición muy alta'],
+ nodata:'sin datos',dec:',',loc:'es'},
+en:{title:'Disinformation Observatory',tabs:['Countries','Narratives','Method','The AI'],
+ sub:{indice:'Exposure to disinformation by country, 0 to 100 · 2025 data',narratives:'',narrativas:'Narratives detected by fact-checkers and their media coverage',metodo:'What the index measures, where the data comes from and its limits',ia:'What the AI does in this observatory and how it is checked'},
+ search:'Search for a country',noRes:'No results',method:'Methodology and sources',loading:'Loading map…',loadErr:'The map could not be loaded. Reload the page.',
+ total:'Overall score',totalQ:'Sums up the four factors. 0 = least exposed country, 100 = most exposed.',
+ what:'What the map shows',rank:'Ranking',most:'Most exposed',least:'Least',withData:n=>`${n} countries with data. Click one to see its profile.`,
+ less:'0 less',more:'100 more',cov:'Coverage',noYet:' (no data yet)',few:'low',lots:'high',
+ narTop:'Most fact-checked narratives · Aug-Oct 2026',narPct:'The percentage is its share of October fact-checks (EDMO).',
+ months:['August','September','October'],euShare:'Share of EU fact-checks',examples:'Examples of fact-checked hoaxes',where:'Where the media cover it most',
+ covNote:p=>`Share of each country's news covering the narrative, debunks included (GDELT, ${p}).`,covWait:'Country coverage for this narrative is not available yet: GDELT is rate-limiting downloads. It will be added as soon as it finishes.',
+ heads:'Sample headlines',allC:'All countries',backN:'Back to the narrative',noCov:'No coverage recorded in GDELT.',covOf:'of its news outlets\' stories cover this narrative (daily average, GDELT).',
+ expo:'Country exposure score',noData:'No V-Dem or RSF data for this territory.',notEnough:'Not enough data to score.',
+ same:'Same as in 2024',up:'▲ Up',down:'▼ Down',pt:'point',pts:'points',vs:'from 2024',
+ four:'The four factors · the white mark is the world average',sep:'Each one is measured separately: a high factor does not raise the others.',
+ rsf:v=>`RSF 2026 score: ${v} out of 100 (higher means more press freedom).`,bands:['Low exposure','Moderate exposure','High exposure','Very high exposure'],
+ nodata:'no data',dec:'.',loc:'en'}};
+const PILT={
+ g:{es:['Bulos del propio gobierno','Solo el Gobierno y sus organismos, como voz oficial','Con qué frecuencia el Gobierno y sus organismos oficiales difunden información falsa o engañosa. No cuenta a los partidos, ni siquiera al del Gobierno cuando actúa como partido.'],
+    en:['Government disinformation','Only the government and its agencies, as the official voice','How often the government and its official bodies spread false or misleading information. Parties are not counted, not even the governing party acting as a party.']},
+ e:{es:['Bulos desde otros países','Campañas de gobiernos extranjeros','Con qué frecuencia gobiernos extranjeros lanzan campañas de desinformación o anuncios engañosos contra el país.'],
+    en:['Disinformation from abroad','Campaigns by foreign governments','How often foreign governments run disinformation campaigns or misleading ads aimed at the country.']},
+ p:{es:['Bulos de partidos y crispación','Todos los partidos, también la oposición, y el clima de odio','Desinformación y discurso de odio de todos los partidos y candidatos, incluida la oposición, y lo dividida que está la sociedad. Puede ser alto aunque el Gobierno, como institución, no difunda bulos.'],
+    en:['Party disinformation and polarisation','All parties, opposition included, and the climate of hate','Disinformation and hate speech by all parties and candidates, opposition included, and how divided society is. It can be high even if the government, as an institution, does not spread hoaxes.']},
+ r:{es:['Falta de libertad de prensa','Poca libertad para informar y desmentir','Cuanta menos libertad tienen los periodistas, más fácil es que los bulos circulen sin respuesta.'],
+    en:['Lack of press freedom','Little freedom to report and debunk','The less freedom journalists have, the easier it is for hoaxes to spread unchallenged.']}};
+const PIL=[{k:'g',w:.25,src:'V-Dem: v2smgovdom, v2smgovab'},{k:'e',w:.20,src:'V-Dem: v2smfordom, v2smforads'},{k:'p',w:.25,src:'V-Dem: v2smpardom, v2smpolhate, v2smpolsoc'},{k:'r',w:.30,src:'RSF 2026'}];
+const DOC={
+es:{metodo:`<h3>Qué mide</h3><p>Lo expuesto que está el entorno informativo de cada país a la desinformación, de 0 (lo mínimo) a 100 (lo máximo). Es una medida relativa: compara países entre sí. No mide cuántos bulos hay en cifras absolutas.</p>
+<h3>Los cuatro factores</h3><p>Cada factor se mide por separado. «Bulos del propio gobierno» solo mira al Gobierno y sus organismos como fuente oficial. «Bulos de partidos y crispación» mira a todos los partidos, incluida la oposición, y el clima de odio y división. Por eso un país puede tener mucha crispación partidista y un Gobierno que casi no difunde bulos, como pasa en España.</p>
+<table><thead><tr><th>Factor</th><th>Peso</th><th>Datos</th></tr></thead><tbody>@PIL@</tbody></table>
+<h3>Cómo se calcula</h3><ol class="steps"><li><b>Ocho indicadores.</b> Siete de V-Dem (valoraciones de expertos, datos de 2025) y la puntuación de RSF 2026.</li><li><b>Percentiles.</b> Cada indicador se convierte en un percentil entre todos los países: 100 es el país más expuesto en ese indicador.</li><li><b>Factores.</b> Los indicadores de cada factor se promedian.</li><li><b>Puntuación total.</b> Media ponderada de los cuatro factores con los pesos de la tabla.</li><li><b>Cobertura mínima.</b> Hace falta al menos la mitad de los indicadores (4 de 8) para puntuar a un país.</li><li><b>Cambio.</b> Se compara con el mismo cálculo usando V-Dem 2024 y RSF 2025.</li></ol>
+<h3>Narrativas</h3><p>Salen de un sondeo de los informes mensuales de EDMO, la red europea de verificadores: unas 4.500 verificaciones de agosto a octubre de 2026. Se eligieron las que más pesan y las que aparecen entre los bulos más difundidos. El mapa de cada narrativa mide qué porcentaje de las noticias de cada país la tratan según GDELT, desmentidos incluidos. Que un país la cubra mucho no significa que se la crea: también cuentan las noticias que la desmienten.</p>
+<h3>Fuentes</h3><ul class="ul"><li><a href="https://digitalsocietyproject.org/data/">V-Dem Digital Society Project v8</a>, datos de 2024 y 2025.</li><li><a href="https://rsf.org/en/index">Clasificación Mundial de Libertad de Prensa de RSF</a>, 2025 y 2026.</li><li><a href="https://edmo.eu/">EDMO</a>, informes mensuales n.º 3, 4 y 5 de 2026.</li><li><a href="https://www.gdeltproject.org/">GDELT DOC 2.0</a>.</li><li>Fronteras: Natural Earth 1:10m.</li></ul>
+<h3>Límites</h3><ul class="ul"><li>V-Dem se basa en valoraciones de expertos y puede tener sesgos culturales.</li><li>Aún no incluye bulos verificados en redes ni alfabetización mediática por país.</li><li>EDMO cubre sobre todo Europa; GDELT cubre mejor los países con muchos medios digitales.</li><li>La mensajería cerrada (WhatsApp, Telegram privado) queda fuera.</li></ul>
+<p class="note">El código y los datos están en <a href="https://github.com/frlmrn13-png/observatorio-desinformacion">GitHub</a>.</p>`,
+ia:`<h3>Quién lo hace</h3><p>Este observatorio lo construye Claude, un modelo de inteligencia artificial de Anthropic, a petición de una persona que decide qué se publica.</p>
+<h3>Qué hace la IA</h3><ol class="steps"><li><b>Descarga los datos</b> de las fuentes originales: V-Dem, RSF, los informes de EDMO y GDELT.</li><li><b>Calcula el índice</b> con scripts que están en el repositorio, así que cualquiera puede repetir el cálculo.</li><li><b>Redacta los textos</b> y traduce la web al inglés.</li><li><b>Revisa antes de publicar</b> cómo se ve la web y que las cifras cuadran con sus fuentes.</li></ol>
+<h3>Reglas que sigue</h3><ul class="ul"><li>No inventa cifras: cada número sale de un archivo de datos que se puede comprobar.</li><li>Solo usa fuentes primarias, publicadas por quien produce los datos.</li><li>Si un dato no está disponible, la web lo dice («sin datos») en vez de rellenarlo.</li><li>Las narrativas citan el informe de EDMO del que salen y los titulares enlazan a la noticia original.</li></ul>
+<h3>Actualización</h3><p>Ahora mismo cada actualización se hace a mano, cuando se pide. Se está preparando una actualización diaria automática, con el trabajo repartido entre agentes, verificación de fuentes y un auditor que bloquee la publicación si algo no cuadra. Esta sección dirá cuándo está en marcha; hasta entonces no se afirma que funcione.</p>
+<div class="flag"><b>La IA puede equivocarse.</b> Por eso todo es rastreable hasta su fuente. Si ves un error, puedes señalarlo en <a href="https://github.com/frlmrn13-png/observatorio-desinformacion/issues">GitHub</a>.</div>`},
+en:{metodo:`<h3>What it measures</h3><p>How exposed each country's information environment is to disinformation, from 0 (lowest) to 100 (highest). It is a relative measure that compares countries with each other. It does not count hoaxes in absolute terms.</p>
+<h3>The four factors</h3><p>Each factor is measured separately. "Government disinformation" only looks at the government and its agencies as the official source. "Party disinformation and polarisation" looks at all parties, opposition included, and the climate of hate and division. That is why a country can have strong partisan polarisation and a government that spreads almost no hoaxes, as in Spain.</p>
+<table><thead><tr><th>Factor</th><th>Weight</th><th>Data</th></tr></thead><tbody>@PIL@</tbody></table>
+<h3>How it is calculated</h3><ol class="steps"><li><b>Eight indicators.</b> Seven from V-Dem (expert assessments, 2025 data) and the RSF 2026 score.</li><li><b>Percentiles.</b> Each indicator becomes a percentile across all countries: 100 is the most exposed country on that indicator.</li><li><b>Factors.</b> The indicators in each factor are averaged.</li><li><b>Overall score.</b> Weighted average of the four factors, using the weights in the table.</li><li><b>Minimum coverage.</b> A country needs at least half of the indicators (4 of 8) to be scored.</li><li><b>Change.</b> Compared with the same calculation using V-Dem 2024 and RSF 2025.</li></ol>
+<h3>Narratives</h3><p>They come from a review of the monthly reports of EDMO, the European network of fact-checkers: about 4,500 fact-checks from August to October 2026. We picked those with the largest share and those among the most widespread hoaxes. Each narrative map shows what share of each country's news covers it according to GDELT, debunks included. High coverage does not mean a country believes it: stories debunking it count too.</p>
+<h3>Sources</h3><ul class="ul"><li><a href="https://digitalsocietyproject.org/data/">V-Dem Digital Society Project v8</a>, 2024 and 2025 data.</li><li><a href="https://rsf.org/en/index">RSF World Press Freedom Index</a>, 2025 and 2026.</li><li><a href="https://edmo.eu/">EDMO</a>, monthly reports no. 3, 4 and 5 of 2026.</li><li><a href="https://www.gdeltproject.org/">GDELT DOC 2.0</a>.</li><li>Borders: Natural Earth 1:10m.</li></ul>
+<h3>Limits</h3><ul class="ul"><li>V-Dem relies on expert assessments and may carry cultural biases.</li><li>It does not yet include fact-checked social media hoaxes or media literacy by country.</li><li>EDMO mostly covers Europe; GDELT covers countries with many online outlets better.</li><li>Closed messaging (WhatsApp, private Telegram) is not covered.</li></ul>
+<p class="note">Code and data are on <a href="https://github.com/frlmrn13-png/observatorio-desinformacion">GitHub</a>.</p>`,
+ia:`<h3>Who builds it</h3><p>This observatory is built by Claude, an artificial intelligence model made by Anthropic, at the request of a person who decides what gets published.</p>
+<h3>What the AI does</h3><ol class="steps"><li><b>Downloads the data</b> from the original sources: V-Dem, RSF, EDMO reports and GDELT.</li><li><b>Calculates the index</b> with scripts kept in the repository, so anyone can repeat the calculation.</li><li><b>Writes the texts</b> and translates the site into English.</li><li><b>Checks before publishing</b> how the site looks and that the figures match their sources.</li></ol>
+<h3>Rules it follows</h3><ul class="ul"><li>It does not make up figures: every number comes from a data file that can be checked.</li><li>It only uses primary sources, published by whoever produces the data.</li><li>If a figure is not available, the site says so ("no data") instead of filling it in.</li><li>Narratives cite the EDMO report they come from, and headlines link to the original story.</li></ul>
+<h3>Updates</h3><p>For now each update is done by hand, on request. A daily automatic update is being prepared, with the work split among agents, source verification and an auditor that blocks publication if anything does not add up. This section will say when it is running; until then, we do not claim it works.</p>
+<div class="flag"><b>The AI can make mistakes.</b> That is why everything can be traced back to its source. If you spot an error, you can report it on <a href="https://github.com/frlmrn13-png/observatorio-desinformacion/issues">GitHub</a>.</div>`}};
+let LG=(()=>{try{const s=localStorage.getItem('obs_lang');if(s==='es'||s==='en')return s}catch(e){}return /^es\b/i.test(navigator.language||'es')?'es':'en'})();
+const t=()=>T[LG];
+const pn=(k,i)=>PILT[k][LG][i];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const dn=(()=>{try{return new Intl.DisplayNames(['es'],{type:'region'})}catch(e){return null}})();
-const NM=a=>{if(a==='XS')return'Somalilandia';try{return(dn&&dn.of(a))||a}catch(e){return a}};
+const DN={};const dn=()=>{if(!(LG in DN)){try{DN[LG]=new Intl.DisplayNames([LG],{type:'region'})}catch(e){DN[LG]=null}}return DN[LG]};
+const NM=a=>{if(a==='XS')return LG==='es'?'Somalilandia':'Somaliland';try{return(dn()&&dn().of(a))||a}catch(e){return a}};
 const RISK=[[0,[230,245,200]],[25,[246,217,138]],[45,[255,154,106]],[65,[255,111,89]],[100,[196,48,36]]],COV=[[0,[52,84,112]],[50,[88,150,200]],[100,[190,226,250]]];
-const ramp=(st,v)=>{for(let i=1;i<st.length;i++){const[a,ca]=st[i-1],[b,cb]=st[i];if(v<=b){const t=(v-a)/(b-a);return`rgb(${ca.map((x,j)=>Math.round(x+(cb[j]-x)*t)).join(',')})`}}return`rgb(${st.at(-1)[1].join(',')})`};
-const band=v=>v<25?'Exposición baja':v<45?'Exposición moderada':v<65?'Exposición alta':'Exposición muy alta';
-const pct=v=>v>=1?v.toFixed(1).replace('.',',')+' %':v>=.01?v.toFixed(2).replace('.',',')+' %':'<0,01 %';
-const MES=['Agosto','Septiembre','Octubre'];
+const ramp=(st,v)=>{for(let i=1;i<st.length;i++){const[a,ca]=st[i-1],[b,cb]=st[i];if(v<=b){const k=(v-a)/(b-a);return`rgb(${ca.map((x,j)=>Math.round(x+(cb[j]-x)*k)).join(',')})`}}return`rgb(${st.at(-1)[1].join(',')})`};
+const band=v=>t().bands[v<25?0:v<45?1:v<65?2:3];
+const dec=x=>x.replace('.',t().dec);
+const pct=v=>v>=1?dec(v.toFixed(1))+' %':v>=.01?dec(v.toFixed(2))+' %':'<'+dec('0.01')+' %';
+const LAYK=['i','g','e','p','r'];const ln=k=>k==='i'?t().total:pn(k,0);const lq=k=>k==='i'?t().totalQ:pn(k,2);
+const nx=(N,f)=>LG==='en'&&N[f+'E']?N[f+'E']:N[f];
 let view='indice',lay='i',nar=null,sel=null,ord='d',IDX={},NAR={},layer=null,map=null,byA={};
+const isMap=()=>view==='indice'||view==='narrativas';
+const mv=()=>view==='narrativas'?'narrativas':'indice';
 const val=a=>{const d=IDX[a];return d&&d.c>=50?d[lay]:null};
 const nv=a=>nar&&NAR[nar]&&NAR[nar].c[a]!=null?NAR[nar].c[a]:null;
 const nsc=v=>{if(v==null)return null;const m=Math.max(...Object.values(NAR[nar].c));return 100*Math.sqrt(v/m)};
 const avg=k=>{const v=Object.values(IDX).filter(d=>d.c>=50&&d[k]!=null).map(d=>d[k]);return Math.round(v.reduce((a,b)=>a+b,0)/v.length)};
-function fill(a){if(view==='indice'){const v=val(a);return v==null?'#2b2b2b':ramp(RISK,v)}const v=nsc(nv(a));return v==null?'#2b2b2b':ramp(COV,v)}
-function style(f){const a=f.properties.a,on=a&&a===sel;return{fillColor:fill(a),fillOpacity:sel&&!on?.7:1,color:on?'#ffffff':'#0b0b0b',weight:on?1.8:.5,lineJoin:'round'}}
-function legend(){if(view==='indice'){$('legT').textContent=LAY.find(l=>l.k===lay).n;$('ramp').style.background='linear-gradient(90deg,#e6f5c8,#f6d98a,#ff9a6a,#ff6f59,#c43024)';$('l0').textContent='0 menos';$('l1').textContent='100 más'}
- else{const sin=!Object.keys(NAR[nar].c||{}).length;$('legT').textContent='Cobertura: '+NAR[nar].n+(sin?' (sin datos aún)':'');$('ramp').style.background='linear-gradient(90deg,#345470,#5896c8,#bee2fa)';$('l0').textContent='poca';$('l1').textContent='mucha'}}
+function fill(a){if(mv()==='indice'){const v=val(a);return v==null?'#2b2b2b':ramp(RISK,v)}const v=nsc(nv(a));return v==null?'#2b2b2b':ramp(COV,v)}
+function style(f){const a=f.properties.a,on=a&&a===sel&&isMap();return{fillColor:fill(a),fillOpacity:sel&&isMap()&&!on?.7:1,color:on?'#ffffff':'#0b0b0b',weight:on?1.8:.5,lineJoin:'round'}}
+function legend(){if(mv()==='indice'){$('legT').textContent=ln(lay);$('ramp').style.background='linear-gradient(90deg,#e6f5c8,#f6d98a,#ff9a6a,#ff6f59,#c43024)';$('l0').textContent=t().less;$('l1').textContent=t().more}
+ else{const sin=!Object.keys(NAR[nar].c||{}).length;$('legT').textContent=t().cov+': '+nx(NAR[nar],'n')+(sin?t().noYet:'');$('ramp').style.background='linear-gradient(90deg,#345470,#5896c8,#bee2fa)';$('l0').textContent=t().few;$('l1').textContent=t().lots}}
 const rows=(list,fmt,col)=>`<ol class="rk">${list.map(([a,v],i)=>{const c=col(v);return`<li><button data-a="${a}"><span class="n">${i+1}</span><span class="nm">${esc(NM(a))}</span><span class="mini"><i style="width:${c.w}%;background:${c.c}"></i></span><span class="v">${fmt(v)}</span></button></li>`}).join('')}</ol>`;
 function home(){
  if(view==='indice'){
-  const L=LAY.find(l=>l.k===lay);
   const list=Object.keys(IDX).map(a=>[a,val(a)]).filter(x=>x[1]!=null).sort((x,y)=>ord==='d'?y[1]-x[1]:x[1]-y[1]).slice(0,10);
-  return `<div class="sec"><p class="lab">Qué colorea el mapa</p>${LAY.map(l=>`<button class="opt" data-k="${l.k}" aria-pressed="${l.k===lay}"><b><span>${l.n}</span></b>${l.k===lay?`<small>${l.q}</small>`:''}</button>`).join('')}</div>
-  <div class="sec"><div class="rh"><p class="lab" style="margin:0">Ranking · ${esc(L.n.toLowerCase())}</p><div class="seg" id="ord"><button data-o="d" aria-pressed="${ord==='d'}">Más expuestos</button><button data-o="a" aria-pressed="${ord==='a'}">Menos</button></div></div>
-  ${rows(list,v=>v,v=>({w:v,c:ramp(RISK,v)}))}<p class="note">${Object.values(IDX).filter(d=>d.c>=50).length} países con datos. Pulsa uno para ver su ficha.</p></div>`}
+  return `<div class="sec"><p class="lab">${t().what}</p>${LAYK.map(k=>`<button class="opt" data-k="${k}" aria-pressed="${k===lay}"><b><span>${esc(ln(k))}</span></b>${k===lay?`<small>${esc(lq(k))}</small>`:''}</button>`).join('')}</div>
+  <div class="sec"><div class="rh"><p class="lab" style="margin:0">${t().rank} · ${esc(ln(lay).toLowerCase())}</p><div class="seg" id="ord"><button data-o="d" aria-pressed="${ord==='d'}">${t().most}</button><button data-o="a" aria-pressed="${ord==='a'}">${t().least}</button></div></div>
+  ${rows(list,v=>v,v=>({w:v,c:ramp(RISK,v)}))}<p class="note">${t().withData(Object.values(IDX).filter(d=>d.c>=50).length)}</p></div>`}
  const ks=Object.keys(NAR).filter(k=>k!=='_');
- return `<div class="sec"><p class="lab">Narrativas más verificadas · ago-oct 2026</p>${ks.map(k=>{const x=NAR[k];return`<button class="opt" data-k="${k}" aria-pressed="${k===nar}"><b><span>${esc(x.n)}</span>${x.edmo?`<em>${x.edmo[2]} %</em>`:''}</b>${k===nar?`<small>${esc(x.d)}</small>`:''}</button>`}).join('')}<p class="note">El porcentaje es su peso en las verificaciones de octubre (EDMO).</p></div>${narDetail(NAR[nar])}`}
+ return `<div class="sec"><p class="lab">${t().narTop}</p>${ks.map(k=>{const x=NAR[k];return`<button class="opt" data-k="${k}" aria-pressed="${k===nar}"><b><span>${esc(nx(x,'n'))}</span>${x.edmo?`<em>${x.edmo[2]} %</em>`:''}</b>${k===nar?`<small>${esc(nx(x,'d'))}</small>`:''}</button>`}).join('')}<p class="note">${t().narPct}</p></div>${narDetail(NAR[nar])}`}
 function narDetail(N){const has=Object.keys(N.c).length>0;
- const top=Object.entries(N.c).sort((x,y)=>y[1]-x[1]).slice(0,8);
- return `${N.edmo?`<div class="sec"><p class="lab">${N.en?esc(N.en[0].toUpperCase()+N.en.slice(1)):'Peso en las verificaciones de la UE'}</p><div class="months">${N.edmo.map((v,i)=>`<div><b>${v} %</b><span>${MES[i]}</span></div>`).join('')}</div></div>`:''}
- ${N.ej.length?`<div class="sec"><p class="lab">Ejemplos de bulos verificados</p><ul class="ul">${N.ej.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
- <div class="sec"><p class="lab">Dónde más la cubren los medios</p>${has?rows(top,pct,v=>({w:nsc(v),c:ramp(COV,nsc(v))}))+`<p class="note">Porcentaje de noticias de cada país que tratan la narrativa, desmentidos incluidos (GDELT, ${esc(NAR._.periodo)}).</p>`:'<p class="note" style="margin:0">La cobertura por país de esta narrativa aún se está descargando de GDELT.</p>'}</div>
- ${N.a.length?`<div class="sec"><p class="lab">Titulares de ejemplo</p><ul class="hl">${N.a.slice(0,4).map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a><small>${esc(x.d)} · ${esc(NM(x.c))}</small></li>`).join('')}</ul></div>`:''}`}
-function country(){const back=`<button class="back" id="bk">← ${view==='indice'?'Todos los países':'Volver a la narrativa'}</button>`;
+ const top=Object.entries(N.c).sort((x,y)=>y[1]-x[1]).slice(0,8);const en=nx(N,'en');const ej=LG==='en'&&N.ejE&&N.ejE.length?N.ejE:N.ej;
+ return `${N.edmo?`<div class="sec"><p class="lab">${en?esc(en[0].toUpperCase()+en.slice(1)):t().euShare}</p><div class="months">${N.edmo.map((v,i)=>`<div><b>${v} %</b><span>${t().months[i]}</span></div>`).join('')}</div></div>`:''}
+ ${ej.length?`<div class="sec"><p class="lab">${t().examples}</p><ul class="ul">${ej.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ <div class="sec"><p class="lab">${t().where}</p>${has?rows(top,pct,v=>({w:nsc(v),c:ramp(COV,nsc(v))}))+`<p class="note">${t().covNote(esc(LG==='en'&&NAR._.periodoE?NAR._.periodoE:NAR._.periodo))}</p>`:`<p class="note" style="margin:0">${t().covWait}</p>`}</div>
+ ${N.a.length?`<div class="sec"><p class="lab">${t().heads}</p><ul class="hl">${N.a.slice(0,4).map(x=>`<li><a href="${esc(x.u)}">${esc(x.t)}</a><small>${esc(x.d)} · ${esc(NM(x.c))}</small></li>`).join('')}</ul></div>`:''}`}
+function country(){const back=`<button class="back" id="bk">← ${view==='indice'?t().allC:t().backN}</button>`;
  if(view==='narrativas'){const N=NAR[nar],v=nv(sel);
-  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(N.n)}</p><div class="score"><span class="big" style="font-size:44px">${v==null?'—':pct(v)}</span></div><p class="meta">${v==null?'Sin cobertura registrada en GDELT.':'de las noticias de sus medios tratan esta narrativa (media diaria, GDELT).'}</p>
-  ${IDX[sel]&&IDX[sel].c>=50?`<p class="meta">Puntuación de exposición del país: <b>${IDX[sel].i}</b></p>`:''}</div>${narDetail(N)}`}
- const d=IDX[sel];if(!d)return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">No hay datos de V-Dem ni de RSF para este territorio.</p></div>`;
- const ok=d.c>=50,v=ok?d[lay]:null,L=LAY.find(l=>l.k===lay);
- const delta=ok&&d.t!=null?(d.t===0?'Igual que en 2024':`${d.t>0?'▲ Sube':'▼ Baja'} ${Math.abs(d.t)} ${Math.abs(d.t)===1?'punto':'puntos'} frente a 2024`):'';
- return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(L.n)} · 2025</p>
- ${ok?`<div class="score"><span class="big">${v}</span><span class="chip" style="background:${ramp(RISK,Math.min(v,70))}">${band(v)}</span></div>${lay!=='i'?`<p class="meta">Puntuación total: <b>${d.i}</b>${delta?` · ${delta}`:''}</p>`:delta?`<p class="meta">${delta}</p>`:''}`:'<p class="meta">No hay datos suficientes para puntuar.</p>'}</div>
- <div class="sec"><p class="lab">Los cuatro factores · la raya blanca es la media mundial</p><p class="note" style="margin:0 0 12px">Se miden por separado: un factor alto no sube los demás.</p>
- ${PIL.map(q=>`<div class="fac"><div class="t"><span>${q.n}</span><b>${d[q.k]??'—'}</b></div><div class="bar"><i style="width:${d[q.k]||0}%;background:${d[q.k]==null?'transparent':ramp(RISK,d[q.k])}"></i><em style="left:${avg(q.k)}%"></em></div><small>${q.s}</small></div>`).join('')}
- ${d.s!=null?`<p class="note">Puntuación RSF 2026: ${d.s.toFixed(1).replace('.',',')} sobre 100 (más alto, más libertad de prensa).</p>`:''}</div>`}
-function render(){
- document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
- $('sub').textContent=view==='indice'?'Exposición a la desinformación por país, de 0 a 100 · datos de 2025':'Narrativas detectadas por los verificadores y su cobertura en los medios';
- $('body').innerHTML=sel?country():home();$('body').scrollTop=0;
- if(layer){layer.setStyle(style);if(sel&&byA[sel])byA[sel].bringToFront()}legend()}
-$('body').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.id==='bk'){sel=null;render();return}
- if(t.dataset.o){ord=t.dataset.o;render();return}
- if(t.dataset.a){go(t.dataset.a,true);return}
- if(t.dataset.k){if(view==='indice')lay=t.dataset.k;else nar=t.dataset.k;render()}});
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;sel=null;history.replaceState(null,'','#'+view);render();world()});
+  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(nx(N,'n'))}</p><div class="score"><span class="big" style="font-size:44px">${v==null?'—':pct(v)}</span></div><p class="meta">${v==null?t().noCov:t().covOf}</p>
+  ${IDX[sel]&&IDX[sel].c>=50?`<p class="meta">${t().expo}: <b>${IDX[sel].i}</b></p>`:''}</div>${narDetail(N)}`}
+ const d=IDX[sel];if(!d)return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${t().noData}</p></div>`;
+ const ok=d.c>=50,v=ok?d[lay]:null;
+ const delta=ok&&d.t!=null?(d.t===0?t().same:`${d.t>0?t().up:t().down} ${Math.abs(d.t)} ${Math.abs(d.t)===1?t().pt:t().pts} ${t().vs}`):'';
+ return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(ln(lay))} · 2025</p>
+ ${ok?`<div class="score"><span class="big">${v}</span><span class="chip" style="background:${ramp(RISK,Math.min(v,70))}">${band(v)}</span></div>${lay!=='i'?`<p class="meta">${t().total}: <b>${d.i}</b>${delta?` · ${delta}`:''}</p>`:delta?`<p class="meta">${delta}</p>`:''}`:`<p class="meta">${t().notEnough}</p>`}</div>
+ <div class="sec"><p class="lab">${t().four}</p><p class="note" style="margin:0 0 12px">${t().sep}</p>
+ ${PIL.map(q=>`<div class="fac"><div class="t"><span>${esc(pn(q.k,0))}</span><b>${d[q.k]??'—'}</b></div><div class="bar"><i style="width:${d[q.k]||0}%;background:${d[q.k]==null?'transparent':ramp(RISK,d[q.k])}"></i><em style="left:${avg(q.k)}%"></em></div><small>${esc(pn(q.k,1))}</small></div>`).join('')}
+ ${d.s!=null?`<p class="note">${t().rsf(dec(d.s.toFixed(1)))}</p>`:''}</div>`}
+function doc(){const pil=PIL.map(p=>`<tr><td>${esc(pn(p.k,0))}</td><td>${Math.round(p.w*100)} %</td><td>${p.src}</td></tr>`).join('');return `<div class="doc">${DOC[LG][view].replace('@PIL@',pil)}</div>`}
+function chrome(){document.documentElement.lang=LG;document.title=t().title;$('h1').textContent=t().title;
+ [...$('tabs').children].forEach((b,i)=>{b.textContent=t().tabs[i];b.setAttribute('aria-pressed',b.dataset.v===view)});
+ [...$('lang').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LG));
+ $('q').placeholder=t().search;$('q').setAttribute('aria-label',t().search);$('bM').textContent=t().method;$('srch').hidden=!isMap();
+ const ld=$('load');if(ld&&!ld.dataset.err)ld.textContent=t().loading}
+function render(){chrome();
+ $('sub').textContent=t().sub[view];
+ $('body').innerHTML=!isMap()?doc():sel?country():home();$('body').scrollTop=0;
+ if(layer){layer.setStyle(style);if(sel&&byA[sel]&&isMap())byA[sel].bringToFront()}legend()}
+$('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bk'){sel=null;render();return}
+ if(b.dataset.o){ord=b.dataset.o;render();return}
+ if(b.dataset.a){go(b.dataset.a,true);return}
+ if(b.dataset.k){if(view==='indice')lay=b.dataset.k;else nar=b.dataset.k;render()}});
+function setView(v){const was=view;view=v;if(isMap()&&was!==v)sel=null;history.replaceState(null,'','#'+view);render();if(isMap()&&was!==v)world()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+$('bM').addEventListener('click',()=>setView('metodo'));
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LG=b.dataset.l;try{localStorage.setItem('obs_lang',LG)}catch(x){}render()});
 function world(){if(map)map.flyTo([28,12],innerWidth<=760?1:2,{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.6})}
-function go(a,fly){sel=a;render();const l=byA[a];if(fly&&l&&map)map.flyToBounds(l.getBounds(),{padding:[40,40],maxZoom:4,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.8})}
-const dlg=$('mt');$('bM').addEventListener('click',()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}});$('mx').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-$('pil').innerHTML=PIL.map(p=>`<tr><td>${p.n}</td><td>${Math.round(p.w*100)} %</td><td>${p.src}</td></tr>`).join('');
-let opts=[],hi=0;const q=$('q'),sug=$('sug');const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-q.addEventListener('input',()=>{const t=norm(q.value.trim());if(!t){sug.hidden=true;return}
- opts=[...new Set([...Object.keys(IDX),...Object.keys(byA)])].map(a=>[a,NM(a)]).filter(([a,n])=>norm(n).includes(t)).sort((x,y)=>x[1].localeCompare(y[1],'es')).slice(0,8);hi=0;
- sug.innerHTML=opts.length?opts.map(([a,n],i)=>`<li data-a="${a}" class="${i?'':'on'}"><span>${esc(n)}</span><span style="color:var(--mut)">${val(a)??''}</span></li>`).join(''):'<li style="color:var(--mut)">Sin resultados</li>';sug.hidden=false});
+function go(a,fly){if(!isMap())view='indice';sel=a;render();const l=byA[a];if(fly&&l&&map)map.flyToBounds(l.getBounds(),{padding:[40,40],maxZoom:4,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.8})}
+let opts=[],hi=0;const q=$('q'),sug=$('sug');const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+q.addEventListener('input',()=>{const s=norm(q.value.trim());if(!s){sug.hidden=true;return}
+ opts=[...new Set([...Object.keys(IDX),...Object.keys(byA)])].map(a=>[a,NM(a)]).filter(([a,n])=>norm(n).includes(s)).sort((x,y)=>x[1].localeCompare(y[1],LG)).slice(0,8);hi=0;
+ sug.innerHTML=opts.length?opts.map(([a,n],i)=>`<li data-a="${a}" class="${i?'':'on'}"><span>${esc(n)}</span><span style="color:var(--mut)">${val(a)??''}</span></li>`).join(''):`<li style="color:var(--mut)">${t().noRes}</li>`;sug.hidden=false});
 q.addEventListener('keydown',e=>{if(sug.hidden||!opts.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;[...sug.children].forEach((li,i)=>li.classList.toggle('on',i===hi))}else if(e.key==='Enter'){pick(opts[hi][0])}else if(e.key==='Escape')sug.hidden=true});
 sug.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-a]');if(li){e.preventDefault();pick(li.dataset.a)}});
 q.addEventListener('blur',()=>setTimeout(()=>sug.hidden=true,150));
 function pick(a){q.value='';sug.hidden=true;q.blur();go(a,true)}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='indice'||h==='narrativas'){view=h;sel=null;render()}});
+const VIEWS=['indice','narrativas','metodo','ia'];
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==view){view=h;sel=null;render()}});
+chrome();
 Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([geo,idx,nr])=>{
- IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');if(location.hash==='#narrativas')view='narrativas';
+ IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;
  if(!window.L)throw 0;
  const small=innerWidth<760;
  map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
  L.control.zoom({position:'topleft'}).addTo(map);
  map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem · RSF · GDELT');
  layer=L.geoJSON(geo,{style,smoothFactor:.4,onEachFeature:(f,l)=>{const a=f.properties.a;if(a)byA[a]=l;
-  l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;let v;if(view==='indice'){v=a?val(a):null;v=v==null?'sin datos':v}else{v=a?nv(a):null;v=v==null?'sin datos':pct(v)}return`${esc(n)} · ${v}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
-  l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>{layer.resetStyle(l);if(sel&&byA[sel])byA[sel].bringToFront()},click:()=>{if(a){go(a,false);if(small)$('side').scrollIntoView({behavior:'smooth'})}}})}}).addTo(map);
+  l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;let v;if(mv()==='indice'){v=a?val(a):null;v=v==null?t().nodata:v}else{v=a?nv(a):null;v=v==null?t().nodata:pct(v)}return`${esc(n)} · ${v}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
+  l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>{layer.resetStyle(l);if(sel&&byA[sel]&&isMap())byA[sel].bringToFront()},click:()=>{if(a){go(a,false);if(small)$('side').scrollIntoView({behavior:'smooth'})}}})}}).addTo(map);
  const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('mapw'));
- $('load').remove();render()}).catch(()=>{$('load').textContent='No se pudo cargar el mapa. Recarga la página.'});
+ $('load').remove();render()}).catch(()=>{const ld=$('load');if(ld){ld.dataset.err=1;ld.textContent=t().loadErr}});
 }
 </script>
 </body>

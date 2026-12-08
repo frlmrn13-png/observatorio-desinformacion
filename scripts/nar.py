@@ -25,12 +25,13 @@ for k, m in meta.items():
     for t, u, dom, cn, dt in d['a'][:6]:
         f = datetime.date(int(dt[:4]), int(dt[4:6]), int(dt[6:8]))
         arts.append({'t': ' '.join(t.split()).replace(' ,', ',').replace(' :', ':'), 'u': u.replace(':443/', '/'), 'd': dom, 'c': a2(cn) or cn, 'f': f.strftime('%d/%m/%Y')})
-    out[k] = {'n': m['n'], 'd': m['d'], 'q': m['q'], 'c': c, 'w': d.get('w'), 'a': arts, 'edmo': m.get('edmo'), 'en': m.get('edmoNota'), 'ej': m.get('ej', [])}
+    out[k] = {'n': m['n'], 'd': m['d'], 'q': m['q'], 'c': c, 'w': d.get('w'), 'a': arts, 'edmo': m.get('edmo'), 'en': m.get('edmoNota'), 'ej': m.get('ej', []), 'nE': m.get('nE'), 'dE': m.get('dE'), 'enE': m.get('enE'), 'ejE': m.get('ejE', [])}
 def fd(s): return datetime.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
 ks = [k for k in out if k in src and src[k].get('from')]
 fr = min(fd(src[k]['from']) for k in ks); to = max(fd(src[k]['to']) for k in ks)
 M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
 f = lambda x: f'{x.day} {M[x.month-1]}'
-out['_'] = {'periodo': f'del {f(fr)} al {f(to)} de {to.year}', 'desde': f(fr), 'hasta': f(to)}
+ME = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+out['_'] = {'periodo': f'del {f(fr)} al {f(to)} de {to.year}', 'periodoE': f'{fr.day} {ME[fr.month-1]} to {to.day} {ME[to.month-1]} {to.year}', 'desde': f(fr), 'hasta': f(to)}
 json.dump(out, open(sys.argv[3], 'w'), separators=(',', ':'), ensure_ascii=False)
 print(len(out)-1, 'narrativas; sin mapear:', sorted(miss))
