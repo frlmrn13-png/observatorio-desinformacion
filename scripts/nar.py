@@ -1,5 +1,5 @@
 import sys, json, datetime
-sys.path.insert(0, '/tmp/obs/pylib')
+pass  # requiere: pip install -r requirements.txt
 import pycountry
 FIX = {'Slovak Republic':'SK','Macedonia':'MK','North Macedonia':'MK','Bosnia-Herzegovina':'BA','South Korea':'KR','North Korea':'KP','Russia':'RU','Iran':'IR',
  'Vietnam':'VN','Syria':'SY','Taiwan':'TW','Moldova':'MD','Czech Republic':'CZ','Turkey':'TR','Bolivia':'BO','Tanzania':'TZ','Venezuela':'VE','Laos':'LA',

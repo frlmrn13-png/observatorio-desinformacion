@@ -1,5 +1,5 @@
 import json, sys
-sys.path.insert(0, '/tmp/obs/pylib')
+pass  # requiere: pip install -r requirements.txt
 import pycountry
 d = json.load(open(sys.argv[1]))
 sx, sy = d['transform']['scale']; tx, ty = d['transform']['translate']

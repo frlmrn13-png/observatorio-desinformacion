@@ -1,5 +1,5 @@
 import sys, json
-sys.path.insert(0, '/tmp/obs/pylib')
+pass  # requiere: pip install -r requirements.txt
 import pycountry
 idx = open(sys.argv[1]).read().split()
 paths = json.load(open(sys.argv[2]))

@@ -26,8 +26,20 @@ Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3,
 - `index.html`: la plataforma (Leaflet 1.9.4 desde cdnjs).
 - `mundo.json`, `indice.json`, `narrativas.json`: datos que carga la página.
 - `datos/`: datos intermedios (`idx.txt` índice calculado, `meta2.json` narrativas del sondeo, `gdelt.json` cobertura GDELT).
-- `scripts/`: conversión de fronteras (`geo.py`, Natural Earth 1:50m vía world-atlas) y montaje de datos (`build.py`, `nar.py`).
+- `scripts/`: conversión de fronteras (`geo.py`, Natural Earth 1:10m vía world-atlas, simplificado) y montaje de datos (`build.py`, `nar.py`).
 
 ## Límites
 
 V-Dem refleja valoraciones de expertos; aún no hay factor de bulos verificados en redes ni de alfabetización mediática; GDELT cubre mejor los países con muchos medios digitales; la mensajería cerrada queda fuera.
+
+## Actualización diaria
+
+Cada día a las 7:58 (hora de Madrid) una tarea automática:
+
+1. `scripts/actualizar_gdelt.py` descarga de GDELT la cobertura por país y los titulares de cada narrativa (últimas 12 semanas). Si falla, conserva el dato anterior.
+2. Un agente comprueba si EDMO, RSF o V-Dem han publicado datos nuevos y lo avisa para revisión humana; no los incorpora solo.
+3. `scripts/nar.py` regenera `narrativas.json`.
+4. `scripts/auditar.py` valida los datos (códigos de país, rangos, enlaces, que no se pierda cobertura) y un agente auditor independiente revisa el diff.
+5. Solo si las dos auditorías aprueban, se hace commit en `main` y Vercel publica.
+
+Dependencias: `pip install -r requirements.txt`.
