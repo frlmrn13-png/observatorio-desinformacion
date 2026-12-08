@@ -111,6 +111,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
   <div class="mb">
     <h3>Puntuación de exposición</h3>
     <p>Mide lo expuesto que está el entorno informativo de cada país, de 0 (lo mínimo) a 100 (lo máximo). Cada indicador se convierte en un percentil entre todos los países y se combinan cuatro factores con estos pesos. Es una medida relativa: compara países entre sí. Hacen falta al menos 4 de los 8 indicadores para puntuar.</p>
+    <p>Cada factor se mide por separado. «Bulos del propio gobierno» solo mira al Gobierno y sus organismos como fuente oficial. «Bulos de partidos y crispación» mira a todos los partidos, incluida la oposición, y el clima de odio y división. Por eso un país puede tener mucha crispación partidista y un Gobierno que casi no difunde bulos, como pasa en España.</p>
     <table><thead><tr><th>Factor</th><th>Peso</th><th>Datos</th></tr></thead><tbody id="pil"></tbody></table>
     <h3>Narrativas</h3>
     <p>Salen de un sondeo de los informes mensuales de EDMO, la red europea de verificadores: unas 4.500 verificaciones de agosto a octubre de 2026. Se eligieron las de más peso y las que aparecen entre los bulos más difundidos. El mapa de cada narrativa mide cuánto la cubren los medios de cada país según GDELT (últimos 3 meses), desmentidos incluidos.</p>
@@ -134,9 +135,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;
 <script>
 {
 const PIL=[
- {k:'g',n:'Bulos del propio gobierno',s:'El gobierno difunde información falsa',q:'Con qué frecuencia el gobierno del país difunde información falsa o engañosa, dentro y fuera de sus fronteras.',w:.25,src:'V-Dem: v2smgovdom, v2smgovab'},
+ {k:'g',n:'Bulos del propio gobierno',s:'Solo el Gobierno y sus organismos, como voz oficial',q:'Con qué frecuencia el Gobierno y sus organismos oficiales difunden información falsa o engañosa. No cuenta a los partidos, ni siquiera al del Gobierno cuando actúa como partido.',w:.25,src:'V-Dem: v2smgovdom, v2smgovab'},
  {k:'e',n:'Bulos desde otros países',s:'Campañas de gobiernos extranjeros',q:'Con qué frecuencia gobiernos extranjeros lanzan campañas de desinformación o anuncios engañosos contra el país.',w:.20,src:'V-Dem: v2smfordom, v2smforads'},
- {k:'p',n:'Bulos de partidos y crispación',s:'Desinformación y odio de partidos, sociedad dividida',q:'Desinformación y discurso de odio de partidos y candidatos, y lo polarizada que está la sociedad.',w:.25,src:'V-Dem: v2smpardom, v2smpolhate, v2smpolsoc'},
+ {k:'p',n:'Bulos de partidos y crispación',s:'Todos los partidos, también la oposición, y el clima de odio',q:'Desinformación y discurso de odio de todos los partidos y candidatos, incluida la oposición, y lo dividida que está la sociedad. Puede ser alto aunque el Gobierno, como institución, no difunda bulos.',w:.25,src:'V-Dem: v2smpardom, v2smpolhate, v2smpolsoc'},
  {k:'r',n:'Falta de libertad de prensa',s:'Poca libertad para informar y desmentir',q:'Cuanta menos libertad tienen los periodistas, más fácil es que los bulos circulen sin respuesta.',w:.30,src:'RSF 2026'}];
 const LAY=[{k:'i',n:'Puntuación total',q:'Resume los cuatro factores. 0 = el país menos expuesto, 100 = el más expuesto.'},...PIL];
 const $=id=>document.getElementById(id);
@@ -182,7 +183,7 @@ function country(){const back=`<button class="back" id="bk">← ${view==='indice
  const delta=ok&&d.t!=null?(d.t===0?'Igual que en 2024':`${d.t>0?'▲ Sube':'▼ Baja'} ${Math.abs(d.t)} ${Math.abs(d.t)===1?'punto':'puntos'} frente a 2024`):'';
  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(L.n)} · 2025</p>
  ${ok?`<div class="score"><span class="big">${v}</span><span class="chip" style="background:${ramp(RISK,Math.min(v,70))}">${band(v)}</span></div>${lay!=='i'?`<p class="meta">Puntuación total: <b>${d.i}</b>${delta?` · ${delta}`:''}</p>`:delta?`<p class="meta">${delta}</p>`:''}`:'<p class="meta">No hay datos suficientes para puntuar.</p>'}</div>
- <div class="sec"><p class="lab">Los cuatro factores · la raya blanca es la media mundial</p>
+ <div class="sec"><p class="lab">Los cuatro factores · la raya blanca es la media mundial</p><p class="note" style="margin:0 0 12px">Se miden por separado: un factor alto no sube los demás.</p>
  ${PIL.map(q=>`<div class="fac"><div class="t"><span>${q.n}</span><b>${d[q.k]??'—'}</b></div><div class="bar"><i style="width:${d[q.k]||0}%;background:${d[q.k]==null?'transparent':ramp(RISK,d[q.k])}"></i><em style="left:${avg(q.k)}%"></em></div><small>${q.s}</small></div>`).join('')}
  ${d.s!=null?`<p class="note">Puntuación RSF 2026: ${d.s.toFixed(1).replace('.',',')} sobre 100 (más alto, más libertad de prensa).</p>`:''}</div>`}
 function render(){
