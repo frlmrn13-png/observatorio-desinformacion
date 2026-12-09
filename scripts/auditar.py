@@ -12,9 +12,15 @@ except Exception: prev = {}
 for a, d in idx.items():
     if a == '_': continue
     if a not in ISO: errores.append(f'índice: código de país desconocido {a}')
-    for k in 'igepr':
+    for k in list('igepr') + ['a', 'a0']:
         v = d.get(k)
         if v is not None and not (0 <= v <= 100): errores.append(f'índice {a}.{k}={v} fuera de 0-100')
+    for k, v in (d.get('A') or {}).items():
+        if not (0 <= v <= 100): errores.append(f'índice {a}.A.{k}={v} fuera de 0-100')
+    for x in d.get('h') or []:
+        if x is not None and not (0 <= x <= 100): errores.append(f'índice {a}: evolución fuera de 0-100')
+    if 'sw' in d and not (0 <= d['sw'][0] <= d['sw'][1] <= 100): errores.append(f'índice {a}: rango de sensibilidad incoherente {d["sw"]}')
+    if 'sr' in d and not (1 <= d['sr'][0] <= d['sr'][1]): errores.append(f'índice {a}: rango de puestos incoherente {d["sr"]}')
 for k, m in meta.items():
     if k not in nar: errores.append(f'narrativa {k} del sondeo no está en narrativas.json'); continue
     N = nar[k]
@@ -26,6 +32,11 @@ for k, m in meta.items():
     for x in N['a']:
         if not re.match(r'^https?://', x['u']): errores.append(f'{k}: titular sin URL válida')
         if not x['t'].strip(): errores.append(f'{k}: titular vacío')
+    REG = {'europa', 'norteamerica', 'latam', 'africa', 'asia', 'oceania'}
+    for g, (v, h, n) in (N.get('rg') or {}).items():
+        if g not in REG: errores.append(f'{k}: región desconocida {g}')
+        if not (0 <= v <= 100) or h < 0 or n < 0: errores.append(f'{k}.{g}: desglose regional fuera de rango')
+    if N['c'] and not N.get('rg'): avisos.append(f'{k}: sin desglose por regiones')
     old = (prev.get(k) or {}).get('c') or {}
     if old and not N['c']: errores.append(f'{k}: se perdería la cobertura que ya había')
     for a, v in N['c'].items():

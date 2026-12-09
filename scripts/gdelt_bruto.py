@@ -114,7 +114,9 @@ def main():
             if x[2] in vistos or not titular_ok(k, x[0]): continue
             vistos.add(x[2]); arts.append(x)
         out[k] = {'from': ini.strftime('%Y%m%dT%H%M%SZ'), 'to': fin.strftime('%Y%m%dT%H%M%SZ'), 'c': c, 'w': None, 'a': arts[:25],
-                  'k': {p: hit[k][p] for p in c}, 'v': {p: hfc[k][p] for p in hfc[k] if hfc[k][p]}, 'fuente': 'gkg'}
+                  'k': {p: hit[k][p] for p in c}, 'v': {p: hfc[k][p] for p in hfc[k] if hfc[k][p]}, 'fuente': 'gkg',
+                  'kt': {p: hit[k][p] for p in hit[k] if hit[k][p]}}  # coincidencias de todos los países, para el desglose por regiones
+    out['_totales'] = dict(tot)  # noticias leídas por país (denominador del desglose por regiones)
     out['_resumen'] = {'ficheros_leidos': leidos, 'intervalos': len(ts), 'paso_min': PASO, 'noticias': sum(tot.values()),
                        'paises': len(tot), 'coincidencias': {k: sum(hit[k].values()) for k in N}, 'verificaciones_aparte': {k: sum(hfc[k].values()) for k in N}}
     json.dump(out, open('datos/gdelt.json', 'w'), ensure_ascii=False, separators=(',', ':'))

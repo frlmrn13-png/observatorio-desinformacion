@@ -5,7 +5,7 @@ FIX = {'Slovak Republic':'SK','Macedonia':'MK','North Macedonia':'MK','Bosnia-He
  'Vietnam':'VN','Syria':'SY','Taiwan':'TW','Moldova':'MD','Czech Republic':'CZ','Turkey':'TR','Bolivia':'BO','Tanzania':'TZ','Venezuela':'VE','Laos':'LA',
  'Kosovo':'XK','Serbia':'RS','Montenegro':'ME','Netherlands Antilles':'CW','Gaza':'PS','Occupied Palestinian Territory':'PS','Palestinian Territories':'PS','Ireland':'IE','Niger':'NE','Nigeria':'NG','Dominica':'DM','Dominican Republic':'DO','Guinea':'GN','Guinea-Bissau':'GW','Equatorial Guinea':'GQ','Sudan':'SD','South Sudan':'SS','Ivory Coast':'CI',"Cote d'Ivoire":'CI','Burma':'MM','Myanmar':'MM','Palestine':'PS','Gaza Strip':'PS','West Bank':'PS','Democratic Republic of the Congo':'CD',
  'Republic of the Congo':'CG','Congo':'CG','Brunei':'BN','Cape Verde':'CV','Swaziland':'SZ','Eswatini':'SZ','Micronesia':'FM','Vatican City':'VA','East Timor':'TL','Timor-Leste':'TL',
- 'The Gambia':'GM','Gambia':'GM','The Bahamas':'BS','Bahamas':'BS','Hong Kong':'HK','Macau':'MO','Korea':'KR','United States':'US','United Kingdom':'GB'}
+ 'The Gambia':'GM','Keeling Islands':'CC','Gambia':'GM','The Bahamas':'BS','Bahamas':'BS','Hong Kong':'HK','Macau':'MO','Korea':'KR','United States':'US','United Kingdom':'GB'}
 def a2(n):
     if n in FIX: return FIX[n]
     try: return pycountry.countries.lookup(n).alpha_2
@@ -32,6 +32,33 @@ for k, m in meta.items():
         f = datetime.date(int(dt[:4]), int(dt[4:6]), int(dt[6:8]))
         arts.append({'t': ' '.join(t.split()).replace(' ,', ',').replace(' :', ':'), 'u': u.replace(':443/', '/'), 'd': dom, 'c': a2(cn) or cn, 'f': f.strftime('%d/%m/%Y')})
     out[k] = {'n': m['n'], 'd': m['d'], 'q': m['q'], 'c': c, 'w': d.get('w'), 'a': arts, 'edmo': m.get('edmo'), 'en': m.get('edmoNota'), 'ej': m.get('ej', []), 'nE': m.get('nE'), 'dE': m.get('dE'), 'enE': m.get('enE'), 'ejE': m.get('ejE', []), 'k': kk or None, 'v': vv or None, 'fu': d.get('fuente', 'api')}
+# Desglose por regiones del mundo (ONU M49): porcentaje de las noticias de cada región que encajan con la narrativa.
+# Con los totales por país de GDELT ('_totales', 'kt') se usan todos los países; si faltan (datos antiguos),
+# se reconstruyen a partir de los países con dato suficiente (total = coincidencias / porcentaje).
+import csv
+REG = {x['iso2']: x['region'] for x in csv.DictReader(open('datos/regiones.csv', encoding='utf-8'))}
+TOT = {}
+for n, v in (src.get('_totales') or {}).items():
+    a = a2(n)
+    if a: TOT[a] = TOT.get(a, 0) + v
+for k in meta:
+    d = src.get(k) or {}; hits = {}; tots = {}
+    if TOT and 'kt' in d:
+        for n, v in d['kt'].items():
+            a = a2(n)
+            if a: hits[a] = hits.get(a, 0) + v
+        tots = TOT; base = 'todos'
+    else:
+        for a, h in (out[k]['k'] or {}).items():
+            if out[k]['c'].get(a): hits[a] = h; tots[a] = h * 100 / out[k]['c'][a]
+        base = 'con_dato'
+    rg = {}
+    for a, t in tots.items():
+        g = REG.get(a)
+        if not g: continue
+        x = rg.setdefault(g, [0, 0, 0]); x[0] += hits.get(a, 0); x[1] += t; x[2] += 1 if hits.get(a) else 0
+    out[k]['rg'] = {g: [round(100 * h / t, 4), h, n] for g, (h, t, n) in rg.items() if t >= 1000}
+    out[k]['rgb'] = base
 def fd(s): return datetime.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
 ks = [k for k in out if k in src and src[k].get('from')]
 fr = min(fd(src[k]['from']) for k in ks); to = max(fd(src[k]['to']) for k in ks)
