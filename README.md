@@ -12,7 +12,7 @@ Cada indicador se convierte en percentil entre los países con dato (100 = el m�
 |---|---|---|
 | Bulos del propio gobierno | 25 % | V-Dem Digital Society Project v8: `v2smgovdom`, `v2smgovab` |
 | Bulos desde otros países | 20 % | V-Dem DSP: `v2smfordom`, `v2smforads` |
-| Bulos de partidos y crispación | 25 % | V-Dem DSP: `v2smpardom`, `v2smpolhate`, `v2smpolsoc` |
+| Bulos de partidos y discurso de odio | 25 % | V-Dem DSP: `v2smpardom`, `v2smpolhate`, `v2smpolsoc` |
 | Falta de libertad de prensa | 30 % | Clasificación Mundial de Libertad de Prensa RSF 2026 |
 
 Un país necesita al menos 4 de los 8 indicadores para puntuar. La variación compara con 2024 (V-Dem 2024 y RSF 2025).
@@ -23,7 +23,7 @@ Un país necesita al menos 4 de los 8 indicadores para puntuar. La variación co
 
 ## Narrativas
 
-Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3, 4 y 5 (agosto a octubre de 2026), según su peso en las verificaciones. La cobertura por país se mide con [GDELT DOC 2.0](https://www.gdeltproject.org/) (últimas 12 semanas, ficheros en bruto GKG): porcentaje de las noticias de cada país que encajan con la narrativa, sin contar verificadores ni desmentidos. Como la lista de narrativas sale de verificadores europeos, `scripts/nar.py` añade un desglose por regiones del mundo (`rg`, clasificación ONU M49 en `datos/regiones.csv`) con los totales por país que guarda `scripts/gdelt_bruto.py` (`_totales`, `kt`).
+Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3, 4 y 5 (agosto a octubre de 2026), según su peso en las verificaciones. La cobertura por país se mide con los ficheros en bruto de [GDELT GKG 2.1](https://www.gdeltproject.org/) (últimas 12 semanas): porcentaje de las noticias de cada país que encajan con la narrativa, sin contar verificadores ni desmentidos. Como la lista de narrativas sale de verificadores europeos, `scripts/nar.py` añade un desglose por regiones del mundo (`rg`, clasificación ONU M49 en `datos/regiones.csv`) con los totales por país que guarda `scripts/gdelt_bruto.py` (`_totales`, `kt`).
 
 ## Estructura
 
