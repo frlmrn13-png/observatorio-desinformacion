@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #sug li{padding:8px 10px;border-radius:6px;display:flex;justify-content:space-between;cursor:pointer}#sug li.on,#sug li:hover{background:#2a2a2a}
 #body{flex:1;overflow-y:auto;padding:0 20px 20px;scrollbar-width:thin;scrollbar-color:#333 transparent}
 .sec{padding:18px 0;border-bottom:1px solid var(--line)}.grp{margin:26px 0 0;padding:0 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);border-bottom:1px solid var(--line)}.sec:last-child{border-bottom:0}
-details.acc{border-bottom:1px solid var(--line)}details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 0;-webkit-tap-highlight-color:transparent}details.acc>summary::-webkit-details-marker{display:none}details.acc>summary .lab{margin:0}details.acc>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}details.acc[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}details.acc>summary:hover .lab,details.acc[open]>summary .lab{color:var(--ink)}details.acc>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}details.acc>.sec{padding:0 0 18px;border:0}
+details.acc{border-bottom:1px solid var(--line);scroll-margin-top:8px}details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 0;-webkit-tap-highlight-color:transparent}details.acc>summary::-webkit-details-marker{display:none}details.acc>summary .lab{margin:0}details.acc>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}details.acc[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}details.acc>summary:hover .lab,details.acc[open]>summary .lab{color:var(--ink)}details.acc>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}details.acc>.sec{padding:0 0 18px;border:0}
 .lab{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px;letter-spacing:.05em;text-transform:uppercase}
 .opt{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:9px 12px;margin:2px 0}
 .opt:hover{background:var(--soft)}
@@ -439,15 +439,17 @@ function render(keep){chrome();document.body.classList.toggle('nomap',!isMap());
 let OPEN=null,ACX=null;
 function accify(){const cx=view+'/'+nar+'/'+(sel||'')+'/'+LG;if(cx!==ACX){OPEN=sel||!isMap()?'*':view==='narrativas'?t().where:null;ACX=cx}let first=null;
  const dc=$('body').querySelector('.doc');
- if(dc){let d=null;for(const n of [...dc.children]){if(n.tagName==='H3'){d=document.createElement('details');d.className='acc';d.name='acc';const su=document.createElement('summary');const l=document.createElement('p');l.className='lab';l.textContent=n.textContent;su.appendChild(l);n.before(d);n.remove();d.appendChild(su);const w=document.createElement('div');w.className='sec';d.appendChild(w);if(!first)first=d;if(OPEN===l.textContent)d.open=true}else if(d)d.lastChild.appendChild(n)}}
+ if(dc){let d=null;for(const n of [...dc.children]){if(n.tagName==='H3'){d=document.createElement('details');d.className='acc';const su=document.createElement('summary');const l=document.createElement('p');l.className='lab';l.textContent=n.textContent;su.appendChild(l);n.before(d);n.remove();d.appendChild(su);const w=document.createElement('div');w.className='sec';d.appendChild(w);if(!first)first=d;if(OPEN===l.textContent)d.open=true}else if(d)d.lastChild.appendChild(n)}}
  for(const sec of [...$('body').children]){if(!sec.classList.contains('sec'))continue;const l=sec.firstElementChild;
   if(!l||!l.matches('p.lab')||sec.querySelector('.ctls,.opt'))continue;
-  const d=document.createElement('details');d.className='acc';d.name='acc';const su=document.createElement('summary');sec.before(d);su.appendChild(l);d.append(su,sec);
+  const d=document.createElement('details');d.className='acc';const su=document.createElement('summary');sec.before(d);su.appendChild(l);d.append(su,sec);
   const k=l.textContent;if(!first)first=d;if(OPEN===k)d.open=true}
  if(OPEN==='*'&&first){first.open=true;OPEN=first.querySelector('summary').textContent}}
-$('body').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.acc'))return;const k=d.querySelector('summary').textContent;
- if(d.open){OPEN=k;for(const o of $('body').querySelectorAll('details.acc[open]'))if(o!==d)o.open=false;requestAnimationFrame(()=>{const r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight-80)d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
- else if(OPEN===k)OPEN=null},true);
+// Al abrir una sección se cierran las demás y la vista salta al título de la que se abre, no a su final
+$('body').addEventListener('click',e=>{const su=e.target.closest('details.acc>summary');if(!su)return;e.preventDefault();
+ const d=su.parentElement,op=!d.open,k=su.textContent;
+ for(const o of $('body').querySelectorAll('details.acc[open]'))if(o!==d)o.open=false;
+ d.open=op;OPEN=op?k:null;if(op)d.scrollIntoView({block:'start',behavior:'auto'})},true);
 $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go){setView(b.dataset.go);return}
  if(b.dataset.nar){view='narrativas';nar=b.dataset.nar;sel=b.dataset.na||null;nav();render();if(map)world();return}
