@@ -319,7 +319,7 @@ function fill(a){if(mv()==='indice'){const d=IDX[a];if(d&&d.c<50)return'url(#hg)
  const v=nsc(nv(a));if(v==null)return'#2b2b2b';const N=NAR[nar];return N.k&&N.k[a]!=null&&N.k[a]<20?`url(#hb${NB(v)})`:cN(v)}
 function style(f){const a=f.properties.a,on=a&&a===sel&&isMap();return{fillColor:fill(a),fillOpacity:sel&&isMap()&&!on?.7:1,color:on?'#ffffff':'#0b0b0b',weight:on?1.8:.5,lineJoin:'round'}}
 function legend(){const li=(c,l,r,cls)=>`<li><i ${cls?`class="${cls}"`:`style="background:${c}"`}></i>${l}${r!=null?`<em>${r}</em>`:''}</li>`;
- if(mv()==='indice'){$('legT').textContent=(lay==='i'?t().legIdx:ln(lay)+' (0-100)')+(lay==='i'&&WM!=='o'?' · '+(t().wEq).toLowerCase():'');
+ if(mv()==='indice'){$('legT').textContent=(lay==='i'?t().legIdx:ln(lay)+' (0-100)')+(lay==='i'&&WM!=='o'?' · '+t().wLab.toLowerCase()+' '+t().wEq.toLowerCase():'');
   $('legD').textContent=Y(t().legDesc+' '+(SC==='f'?t().legFix:t().legRel));
   const R=['65-100','45-65','25-45','0-25'];$('legL').innerHTML=[3,2,1,0].map((b,i)=>li(PUR[b],t().bandsL[i],R[i])).join('')+li(0,t().few2,null,'h')+li(0,t().noD,null,'n')}
  else{const N=NAR[nar],sin=!Object.keys(N.c||{}).length,m=Math.max(0,...Object.values(N.c||{})),f=x=>Math.round(m*x*1000);
