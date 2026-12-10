@@ -481,7 +481,7 @@ const legSet=o=>{$('legC').hidden=!o;$('legB').setAttribute('aria-expanded',o);$
 $('legB').addEventListener('click',()=>legSet($('legC').hidden));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LG=b.dataset.l;try{localStorage.setItem('obs_lang',LG)}catch(x){}render()});
-function world(){if(map){map.invalidateSize({animate:false});if(!map.getSize().x)return}if(map)map.flyTo([28,12],innerWidth<=760?1:2,{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.6})}
+function world(){if(map){map.invalidateSize({animate:false});if(!map.getSize().x)return}if(map)map.flyTo([28,12],Math.max(map.getMinZoom(),innerWidth<=760?1:2),{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.6})}
 function go(a,fly){if(!isMap())view='indice';sel=a;nav();render();const l=byA[a];if(map)map.invalidateSize({animate:false});if(fly&&l&&map&&map.getSize().x)map.flyToBounds(l.getBounds(),{padding:[40,40],maxZoom:4,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.8})}
 let opts=[],hi=0;const q=$('q'),sug=$('sug');const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 q.addEventListener('input',()=>{const s=norm(q.value.trim());if(!s){sug.hidden=true;return}
@@ -498,8 +498,12 @@ Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(
  IDXM=idx._||{};delete idx._;IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');if(!parse())view='indice';history.replaceState({d:0},'',hashOf());
  if(!window.L)throw 0;
  const small=innerWidth<760;
- map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
+ map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-62,-180],[84,180]],maxBoundsViscosity:1,worldCopyJump:false,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
  L.control.zoom({position:'topleft'}).addTo(map);
+ // Alejar solo hasta que el mundo ocupe todo el ancho del mapa: sin mundo diminuto ni fondo vacío
+ const fitMin=()=>{const w=map.getSize().x;if(!w)return;const z=Math.ceil(Math.log2(w/256)*4)/4;map.setMinZoom(Math.max(0,z));if(map.getZoom()<z)map.setZoom(z,{animate:false})};
+ fitMin();map.on('resize',fitMin);
+ map.on('dragstart zoomstart',()=>{if(layer)layer.eachLayer(l=>l.closeTooltip())});
  map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem · RSF · GDELT');
  // Islas y territorios pequeños: contorno claro para que se vean sobre el mar
  for(const f of geo.features){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const w=c=>{if(typeof c[0]==='number'){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])}else c.forEach(w)};if(f.geometry)w(f.geometry.coordinates);f.properties.sm=(x1-x0)*(y1-y0)<4}
