@@ -14,7 +14,7 @@
    PICTURE: el mapamundi coloreado ocupa todo el espacio que deja el panel.
    COLOUR and TYPE: los de la plataforma hermana (observatorio-sociocultural): negro #000, superficie #0e0e0e, texto #ededed; un solo tono por medida, claro = poco y oscuro = mucho: verde azulado para exposición, azul para cobertura; rayas = pocos datos. Inter.
    LAYOUT: como la plataforma hermana: cabecera (título, subtítulo con fechas, pestañas, ES/EN); mapa grande con capas arriba al centro y leyenda plegable abajo a la izquierda; panel de 380px con scroll propio. En móvil (<800px) se desplaza la página entera: mapa de 62vh y panel debajo. */
-:root{color-scheme:dark;--bg:#000000;--panel:#0e0e0e;--sea:#000000;--ink:#ededed;--mut:#9b9b9b;--line:#262626;--soft:#1a1a1a;--acc:#f2f2f2;--land:#2b2b2b;--blue:#7fb6dd}
+:root{color-scheme:dark;--bg:#000000;--panel:#0e0e0e;--sea:#112a44;--ink:#ededed;--mut:#9b9b9b;--line:#262626;--soft:#1a1a1a;--acc:#f2f2f2;--land:#2b2b2b;--blue:#7fb6dd}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
@@ -346,7 +346,7 @@ const nsc=v=>{if(v==null)return null;const m=Math.max(...Object.values(NAR[nar].
 const avg=k=>{const v=Object.values(IDX).filter(d=>d.c>=50&&fv(d,k)!=null).map(d=>fv(d,k));return Math.round(v.reduce((a,b)=>a+b,0)/v.length)};
 function fill(a){if(mv()==='indice'){const d=IDX[a];if(d&&d.c<50)return'url(#hg)';const v=val(a);if(v==null)return'#2b2b2b';return d.x!=null&&d.x<3?`url(#hp${BIN(v)})`:cI(v)}
  const N=NAR[nar],r=RAT(nv(a),N.m);if(r==null)return'#2b2b2b';return N.k&&N.k[a]!=null&&N.k[a]<20?`url(#hb${RB(r)})`:RC(r)}
-function style(f){const a=f.properties.a,on=a&&a===sel&&isMap();return{fillColor:fill(a),fillOpacity:sel&&isMap()&&!on?.7:1,color:on?'#ffffff':'#0b0b0b',weight:on?1.8:.5,lineJoin:'round'}}
+function style(f){const a=f.properties.a,on=a&&a===sel&&isMap();return{fillColor:fill(a),fillOpacity:sel&&isMap()&&!on?.7:1,color:on?'#ffffff':f.properties.sm?'#8aa2bb':'#0b0b0b',weight:on?1.8:f.properties.sm?1:.5,lineJoin:'round'}}
 function legend(){const li=(c,l,r,cls)=>`<li><i ${cls?`class="${cls}"`:`style="background:${c}"`}></i>${l}${r!=null?`<em>${r}</em>`:''}</li>`;
  if(mv()==='indice'){$('legT').textContent=(lay==='i'?t().legIdx:t().short[lay]+' (0-100)')+(lay==='i'&&WM!=='o'?' · '+t().legEq:'');
   $('legD').textContent=Y((lay!=='i'?pn(lay,0)+'. ':'')+t().legDesc+' '+(SC==='f'?t().legFix:t().legRel));
@@ -501,6 +501,8 @@ Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(
  map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-75,-230],[88,230]],maxBoundsViscosity:.8,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
  L.control.zoom({position:'topleft'}).addTo(map);
  map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem · RSF · GDELT');
+ // Islas y territorios pequeños: contorno claro para que se vean sobre el mar
+ for(const f of geo.features){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const w=c=>{if(typeof c[0]==='number'){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])}else c.forEach(w)};if(f.geometry)w(f.geometry.coordinates);f.properties.sm=(x1-x0)*(y1-y0)<4}
  layer=L.geoJSON(geo,{style,smoothFactor:.4,onEachFeature:(f,l)=>{const a=f.properties.a;if(a)(LS[a]=LS[a]||[]).push(l);
   l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;let v;if(mv()==='indice'){v=a?val(a):null;v=v==null?t().nodata:v}else{v=a?nv(a):null;v=v==null?t().nodata:RX(RAT(v,NAR[nar].m))+' '+t().vsAvg}return`${esc(n)} · ${v}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
   l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>{layer.resetStyle(l);if(sel&&byA[sel]&&isMap())byA[sel].bringToFront()},click:()=>{if(a)go(a,false)}})}}).addTo(map);
