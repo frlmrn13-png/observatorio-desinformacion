@@ -59,6 +59,8 @@ for k in meta:
         x = rg.setdefault(g, [0, 0, 0]); x[0] += hits.get(a, 0); x[1] += t; x[2] += 1 if hits.get(a) else 0
     out[k]['rg'] = {g: [round(100 * h / t, 4), h, n] for g, (h, t, n) in rg.items() if t >= 1000}
     out[k]['rgb'] = base
+    # Media mundial: porcentaje de todas las noticias leídas que tratan la narrativa (referencia de «veces la media»)
+    out[k]['m'] = round(100 * sum(hits.values()) / sum(tots.values()), 6) if tots and sum(tots.values()) else None
 def fd(s): return datetime.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
 ks = [k for k in out if k in src and src[k].get('from')]
 fr = min(fd(src[k]['from']) for k in ks); to = max(fd(src[k]['to']) for k in ks)
@@ -73,6 +75,7 @@ for n, v in (src.get('_pulso') or {}).items():
     a = a2(n)
     if a: PUL[a] = PUL.get(a, 0) + v
 if PUL and TOT:
+    out['_']['pulsoM'] = round(100000 * sum(PUL.values()) / sum(t for a, t in TOT.items()), 1)  # media mundial por cada 100.000
     out['_']['pulso'] = {a: [round(100000 * PUL.get(a, 0) / t), PUL.get(a, 0)] for a, t in sorted(TOT.items()) if t >= 1000}
 # Verificaciones de todo el mundo (feed ClaimReview): por narrativa y resumen
 V = src.get('_verificaciones')

@@ -36,6 +36,7 @@ for k, m in meta.items():
     for g, (v, h, n) in (N.get('rg') or {}).items():
         if g not in REG: errores.append(f'{k}: región desconocida {g}')
         if not (0 <= v <= 100) or h < 0 or n < 0: errores.append(f'{k}.{g}: desglose regional fuera de rango')
+    if N['c'] and not (N.get('m') and 0 < N['m'] <= 100): errores.append(f'{k}: falta la media mundial o está fuera de rango')
     fc = N.get('fc')
     if fc is not None:
         if fc['n'] < 0 or sum(fc['reg'].values()) != fc['n']: errores.append(f'{k}: verificaciones por región no suman el total')
