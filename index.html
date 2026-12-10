@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #sug li{padding:8px 10px;border-radius:6px;display:flex;justify-content:space-between;cursor:pointer}#sug li.on,#sug li:hover{background:#2a2a2a}
 #body{flex:1;overflow-y:auto;padding:0 20px 20px;scrollbar-width:thin;scrollbar-color:#333 transparent}
 .sec{padding:18px 0;border-bottom:1px solid var(--line)}.sec:last-child{border-bottom:0}
+details.acc{border-bottom:1px solid var(--line)}details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 0;-webkit-tap-highlight-color:transparent}details.acc>summary::-webkit-details-marker{display:none}details.acc>summary .lab{margin:0}details.acc>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}details.acc[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}details.acc>summary:hover .lab,details.acc[open]>summary .lab{color:var(--ink)}details.acc>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}details.acc>.sec{padding:0 0 18px;border:0}
 .lab{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px;letter-spacing:.05em;text-transform:uppercase}
 .opt{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:9px 12px;margin:2px 0}
 .opt:hover{background:var(--soft)}
@@ -80,8 +81,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{t
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:600;pointer-events:none}
 input[type=range]{width:100%;accent-color:#fff;margin:0;height:28px}
-.ctl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin:10px 0 0 12px}.ctl .note{margin:0}
-.dates{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.dates span{font-size:11.5px;color:#cfcfcf;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 9px}
+.ctls{margin:12px 0 0;border-top:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.ctl .cl{font-size:13.5px;color:var(--ink)}.ctl .note{grid-column:1/-1;margin:0;font-size:12.5px}
+.defb{border-left:3px solid var(--acc2);padding:2px 0 2px 14px;margin:0 0 18px}.defb .lab{margin:0 0 6px}.defb .dtx{margin:0 0 8px;font-size:14px;line-height:1.55;color:#e6e6e6}.defb .link{padding:0;font-size:13px}
+.dates{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:12.5px;line-height:1.4}.dates dt{color:var(--mut)}.dates dd{margin:0;color:#cfcfcf}
 .spark{display:block;width:100%;height:auto;margin-top:6px}.spark text{font:11px Inter,sans-serif;fill:#8a8a8a}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px}.key i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;background:#fff}.key i.w{background:none;border-top:2px dashed #8a8a8a;height:0}
 .monly{display:none}
@@ -169,7 +171,7 @@ es:{title:'Observatorio de desinformación',tabs:['Mundo','Narrativas','Cómo tr
  four:'De dónde sale su nota',sep:'Cada factor va de 0 (nada expuesto) a 100 (muy expuesto) y se mide por separado. La raya blanca marca la media mundial.',wIdx:w=>`${w} % del índice`,cmpHi:m=>`por encima de la media mundial (${m})`,cmpLo:m=>`por debajo de la media mundial (${m})`,cmpEq:m=>`en la media mundial (${m})`,top3:'Más expuestos',
  rsf:v=>`Puntuación RSF 2026: ${v} sobre 100 (más alto, más libertad de prensa).`,bands:['Exposición baja','Exposición moderada','Exposición alta','Exposición muy alta'],
  nodata:'sin datos',dec:',',loc:'es',
- warn:'Mide cuánto hablan de la narrativa los medios de cada país, sin contar verificadores ni desmentidos. No mide cuánto se difunde ni cuánto se cree. Fuera quedan WhatsApp, Telegram, TikTok y los idiomas que GDELT no traduce.',fcApart:n=>`Aparte, ${n.toLocaleString('es')} ${n===1?'noticia de verificadores o desmentido, que no cuenta':'noticias de verificadores o desmentidos, que no cuentan'} en la cifra.`,small:'* Muestra pequeña: menos de 20 noticias sobre la narrativa en ese país.',based:n=>`Basado en ${n.toLocaleString('es')} ${n===1?'noticia':'noticias'} de sus medios.`,wLab:'Cómo se suman los 4 factores',wObs:'Nuestros pesos',wEq:'Todos igual',wNoteO:w=>`Nuestros pesos: ${w}. Pesa más lo que más influye en la desinformación según la investigación.`,wNoteE:'Todos igual: cada factor cuenta un 25 %. Sirve para comprobar que el orden de los países casi no cambia.',legEq:'factores al 25 %',notGuilt:'Un color más oscuro indica un entorno más expuesto a la desinformación, no que su población sea más crédula ni culpable.',
+ warn:'Mide cuánto hablan de la narrativa los medios de cada país, sin contar verificadores ni desmentidos. No mide cuánto se difunde ni cuánto se cree. Fuera quedan WhatsApp, Telegram, TikTok y los idiomas que GDELT no traduce.',fcApart:n=>`Aparte, ${n.toLocaleString('es')} ${n===1?'noticia de verificadores o desmentido, que no cuenta':'noticias de verificadores o desmentidos, que no cuentan'} en la cifra.`,small:'* Muestra pequeña: menos de 20 noticias sobre la narrativa en ese país.',based:n=>`Basado en ${n.toLocaleString('es')} ${n===1?'noticia':'noticias'} de sus medios.`,wLab:'Peso de cada factor',wObs:'Nuestro',wEq:'Todos igual',wNoteO:w=>`${w}.`,wNoteE:'25 % cada uno. El orden de los países apenas cambia.',legEq:'factores al 25 %',notGuilt:'Más oscuro = entorno más expuesto, no población más crédula ni culpable.',
  rel:n=>`Más expuesto que ${n} de cada 10 países con datos.`,unc:(a,b)=>`Margen de incertidumbre de V-Dem: entre ${a} y ${b}.`,fewExp:n=>`Ojo: la valoración de V-Dem se basa en solo ${n} ${n===1?'experto':'expertos'}.`,
  contrast:'Contraste con otras fuentes',noContrast:'Este país no está en Freedom on the Net 2026 ni en el Media Literacy Index 2026.',
  fotn:v=>`Freedom on the Net 2026: <b>${v}</b> sobre 100 (más alto, más libertad en internet).`,mli:(v,r)=>`Media Literacy Index 2026: <b>${v}</b> sobre 100, puesto ${r} de 41 países europeos (más alto, más resistencia a la desinformación).`,
@@ -180,13 +182,13 @@ es:{title:'Observatorio de desinformación',tabs:['Mundo','Narrativas','Cómo tr
  bandsL:['Muy alta','Alta','Moderada','Baja'],few2:'Pocos datos: no sacar conclusiones',noD:'Sin datos',tip:'Pasa el ratón o toca un país para ver su cifra.',
  legNar:'Noticias por cada 100.000',legNarD:'Cuanto más oscuro, más hablan de la narrativa los medios del país.',smallL:'Muestra pequeña (menos de 20 noticias)',covL:['Muy alta','Alta','Media','Baja'],
  dom:'Narrativas dominantes',domNote:'Las más verificadas en octubre (EDMO), con titulares de ejemplo.',seeNar:'Ver en el mapa',src:'De dónde sale el índice',srcW:'El índice suma cuatro factores. Cada uno pesa lo que indica su porcentaje y va de 0 (nada expuesto) a 100 (muy expuesto).',
- inMedia:'Narrativas en sus medios',inMediaNote:'Noticias por cada 100.000 de sus medios que tratan cada narrativa (GDELT).',noNarC:'Sus medios no tienen muestra suficiente en GDELT para ninguna narrativa.',def:'<b>Desinformación:</b> información comprobablemente falsa o engañosa que se difunde para engañar o sacar provecho y puede causar daño. No incluye errores de buena fe ni opiniones.',defMore:'Qué entendemos por desinformación',per:'por cada 100.000',scLab:'Escala',scR:'Relativa',scF:'Fija',
- scNoteR:'Relativa: compara los países entre sí este año. Si todos empeoran por igual, las notas no se mueven.',
- scNoteF:'Fija: compara con todos los países y años desde {Y0}. Si todos empeoran, las notas suben.',
+ inMedia:'Narrativas en sus medios',inMediaNote:'Noticias por cada 100.000 de sus medios que tratan cada narrativa (GDELT).',noNarC:'Sus medios no tienen muestra suficiente en GDELT para ninguna narrativa.',defH:'Qué es desinformación',def:'Información comprobablemente falsa o engañosa que se difunde para engañar o sacar provecho y puede causar daño. No incluye errores de buena fe ni opiniones.',defMore:'Cómo lo aplicamos',dH:'Datos',per:'por cada 100.000',scLab:'Escala',scR:'Relativa',scF:'Fija',
+ scNoteR:'Compara los países entre sí, este año.',
+ scNoteF:'Compara con todos los años desde {Y0}: si todo empeora, la nota sube.',
  wSum:'Los pesos se reparten en proporción: no hace falta que sumen 100.',
  worldF:(a0,a,up,dn,n,y0,y1)=>`Media mundial en escala fija: <b>${a0}</b> en ${y0} y <b>${a}</b> en ${y1}. Empeoran ${up} países y mejoran ${dn} de ${n}.`,
  worldH:(a,b,y0,y1)=>`Solo con V-Dem, la media mundial pasa de <b>${a}</b> en ${y0} a <b>${b}</b> en ${y1} en la escala fija.`,
- dIdx:'Índice: V-Dem {AV} y RSF {AR} (datos anuales)',dNar:p=>`Narrativas: ${p} (se actualiza cada día)`,dCon:'Contraste: Freedom on the Net 2026 y MLI 2026',
+ dIdx:'Índice|V-Dem {AV} · RSF {AR} · anual',dNar:p=>`Narrativas|${p} · diario`,dCon:'Contraste|Freedom on the Net 2026 · MLI 2026',
  yrs:'V-Dem {AV} · RSF {AR}',
  sens:(a,b,r0,r1,n,lo,hi)=>`Con otros pesos razonables (cada factor entre el ${lo} % y el ${hi} %), su puntuación estaría entre ${a} y ${b}, y su puesto ${r0===r1?`seguiría siendo el ${r0}`:`entre el ${r0} y el ${r1}`} de ${n} (1 = el más expuesto).`,
  evo:'Evolución desde {Y0} · escala fija',evoNote:'Solo los tres factores de V-Dem: RSF cambió de método en 2022 y no se puede comparar con años anteriores.',kC:'Este país',kW:'Media mundial',
@@ -217,7 +219,7 @@ en:{title:'Disinformation Observatory',tabs:['World','Narratives','How the AI wo
  four:'Where its score comes from',sep:'Each factor goes from 0 (not exposed) to 100 (highly exposed) and is measured separately. The white mark is the world average.',wIdx:w=>`${w} % of the index`,cmpHi:m=>`above the world average (${m})`,cmpLo:m=>`below the world average (${m})`,cmpEq:m=>`at the world average (${m})`,top3:'Most exposed',
  rsf:v=>`RSF 2026 score: ${v} out of 100 (higher means more press freedom).`,bands:['Low exposure','Moderate exposure','High exposure','Very high exposure'],
  nodata:'no data',dec:'.',loc:'en',
- warn:'Shows how much each country\'s media talk about the narrative, excluding fact-checkers and debunks. It does not measure how far it spreads or how many believe it. WhatsApp, Telegram, TikTok and languages GDELT does not translate are left out.',fcApart:n=>`Separately, ${n.toLocaleString('en')} ${n===1?'fact-checker story or debunk, which is':'fact-checker stories or debunks, which are'} not counted in the figure.`,small:'* Small sample: fewer than 20 stories on the narrative in that country.',based:n=>`Based on ${n.toLocaleString('en')} ${n===1?'story':'stories'} from its media.`,wLab:'How the 4 factors add up',wObs:'Our weights',wEq:'All equal',wNoteO:w=>`Our weights: ${w}. What research finds most linked to disinformation weighs more.`,wNoteE:'All equal: each factor counts 25 %. Use it to check that the country ranking barely changes.',legEq:'factors at 25 %',notGuilt:'A darker colour means an environment more exposed to disinformation, not that its people are more gullible or to blame.',
+ warn:'Shows how much each country\'s media talk about the narrative, excluding fact-checkers and debunks. It does not measure how far it spreads or how many believe it. WhatsApp, Telegram, TikTok and languages GDELT does not translate are left out.',fcApart:n=>`Separately, ${n.toLocaleString('en')} ${n===1?'fact-checker story or debunk, which is':'fact-checker stories or debunks, which are'} not counted in the figure.`,small:'* Small sample: fewer than 20 stories on the narrative in that country.',based:n=>`Based on ${n.toLocaleString('en')} ${n===1?'story':'stories'} from its media.`,wLab:'Weight of each factor',wObs:'Ours',wEq:'All equal',wNoteO:w=>`${w}.`,wNoteE:'25 % each. The country ranking barely changes.',legEq:'factors at 25 %',notGuilt:'Darker = a more exposed environment, not more gullible or guilty people.',
  rel:n=>`More exposed than ${n} in 10 countries with data.`,unc:(a,b)=>`V-Dem uncertainty range: between ${a} and ${b}.`,fewExp:n=>`Note: the V-Dem assessment relies on only ${n} ${n===1?'expert':'experts'}.`,
  contrast:'Cross-check with other sources',noContrast:'This country is not covered by Freedom on the Net 2026 or the Media Literacy Index 2026.',
  fotn:v=>`Freedom on the Net 2026: <b>${v}</b> out of 100 (higher means more internet freedom).`,mli:(v,r)=>`Media Literacy Index 2026: <b>${v}</b> out of 100, rank ${r} of 41 European countries (higher means more resilience to disinformation).`,
@@ -228,13 +230,13 @@ en:{title:'Disinformation Observatory',tabs:['World','Narratives','How the AI wo
  bandsL:['Very high','High','Moderate','Low'],few2:'Little data: draw no conclusions',noD:'No data',tip:'Hover or tap a country to see its figure.',
  legNar:'Stories per 100,000',legNarD:'The darker, the more the country\'s media talk about the narrative.',smallL:'Small sample (fewer than 20 stories)',covL:['Very high','High','Medium','Low'],
  dom:'Dominant narratives',domNote:'The most fact-checked in October (EDMO), with sample headlines.',seeNar:'See on the map',src:'Where the index comes from',srcW:'The index adds up four factors. Each weighs the share shown and goes from 0 (not exposed) to 100 (highly exposed).',
- inMedia:'Narratives in its media',inMediaNote:'Stories per 100,000 from its media covering each narrative (GDELT).',noNarC:'Its media do not have a large enough GDELT sample for any narrative.',def:'<b>Disinformation:</b> verifiably false or misleading information spread to deceive or for gain, which may cause harm. It excludes good-faith mistakes and opinions.',defMore:'What we mean by disinformation',per:'per 100,000',scLab:'Scale',scR:'Relative',scF:'Fixed',
- scNoteR:'Relative: compares countries with each other this year. If everyone gets worse at the same pace, scores do not move.',
- scNoteF:'Fixed: compares with every country and year since {Y0}. If everyone gets worse, scores go up.',
+ inMedia:'Narratives in its media',inMediaNote:'Stories per 100,000 from its media covering each narrative (GDELT).',noNarC:'Its media do not have a large enough GDELT sample for any narrative.',defH:'What disinformation is',def:'Verifiably false or misleading information spread to deceive or for gain, which may cause harm. It excludes good-faith mistakes and opinions.',defMore:'How we apply it',dH:'Data',per:'per 100,000',scLab:'Scale',scR:'Relative',scF:'Fixed',
+ scNoteR:'Compares countries with each other, this year.',
+ scNoteF:'Compares with every year since {Y0}: if everything gets worse, scores go up.',
  wSum:'Weights are applied in proportion: they do not need to add up to 100.',
  worldF:(a0,a,up,dn,n,y0,y1)=>`World average on the fixed scale: <b>${a0}</b> in ${y0} and <b>${a}</b> in ${y1}. ${up} countries get worse and ${dn} improve, out of ${n}.`,
  worldH:(a,b,y0,y1)=>`Using V-Dem only, the world average goes from <b>${a}</b> in ${y0} to <b>${b}</b> in ${y1} on the fixed scale.`,
- dIdx:'Index: V-Dem {AV} and RSF {AR} (yearly data)',dNar:p=>`Narratives: ${p} (updated daily)`,dCon:'Cross-check: Freedom on the Net 2026 and MLI 2026',
+ dIdx:'Index|V-Dem {AV} · RSF {AR} · yearly',dNar:p=>`Narratives|${p} · daily`,dCon:'Cross-check|Freedom on the Net 2026 · MLI 2026',
  yrs:'V-Dem {AV} · RSF {AR}',
  sens:(a,b,r0,r1,n,lo,hi)=>`With other reasonable weights (each factor between ${lo}% and ${hi}%), its score would be between ${a} and ${b}, and its rank ${r0===r1?`would stay ${r0}`:`between ${r0} and ${r1}`} of ${n} (1 = most exposed).`,
  evo:'Trend since {Y0} · fixed scale',evoNote:'Only the three V-Dem factors: RSF changed its method in 2022 and cannot be compared with earlier years.',kC:'This country',kW:'World average',
@@ -346,12 +348,11 @@ function legend(){const li=(c,l,r,cls)=>`<li><i ${cls?`class="${cls}"`:`style="b
  const pb=$('lay').querySelector('[aria-pressed=true]');if(pb&&$('lay').scrollWidth>$('lay').clientWidth)$('lay').scrollLeft=pb.offsetLeft-$('lay').clientWidth/2+pb.offsetWidth/2}
 const rows=(list,fmt,col)=>`<ol class="rk">${list.map(([a,v],i)=>{const c=col(v);return`<li><button data-a="${a}"><span class="n">${i+1}</span><span class="nm">${esc(NM(a))}</span><span class="mini"><i style="width:${c.w}%;background:${c.c}"></i></span><span class="v">${fmt(v,a)}</span></button></li>`}).join('')}</ol>`;
 function rkHTML(){const list=Object.keys(IDX).map(a=>[a,val(a)]).filter(x=>x[1]!=null).sort((x,y)=>ord==='d'?y[1]-x[1]:x[1]-y[1]).slice(0,10);return rows(list,v=>v,v=>({w:v,c:cI(v)}))}
-const defBox=()=>`<div class="flag" style="margin:0 0 10px">${t().def} <button class="link" data-go="metodo" style="padding:0;font-size:13px">${t().defMore}</button></div>`;
-function dates(){const P=NAR._?(LG==='en'&&NAR._.periodoE?NAR._.periodoE:NAR._.periodo):'';return `<div class="dates"><span>${t().dIdx}</span>${P?`<span>${esc(t().dNar(P))}</span>`:''}<span>${t().dCon}</span></div>`}
-function ctl(){
- return `<div class="ctl"><span class="note">${t().scLab}</span><div class="seg" id="sc"><button data-s="r" aria-pressed="${SC==='r'}">${t().scR}</button><button data-s="f" aria-pressed="${SC==='f'}">${t().scF}</button></div></div><p class="note" style="margin:6px 0 0 12px">${SC==='f'?t().scNoteF:t().scNoteR}</p>
- ${lay==='i'?`<div class="ctl"><span class="note">${t().wLab}</span><div class="seg" id="wm"><button data-w="o" aria-pressed="${WM==='o'}">${t().wObs}</button><button data-w="e" aria-pressed="${WM==='e'}">${t().wEq}</button></div></div><p class="note" style="margin:6px 0 0 12px">${WM==='e'?t().wNoteE:t().wNoteO([...PIL].sort((x,y)=>y.w-x.w).map(q=>`${pn(q.k,0).toLowerCase()} ${Math.round(q.w*100)} %`).join(', '))}</p>
- `:''}`}
+const defBox=()=>`<div class="defb"><p class="lab">${t().defH}</p><p class="dtx">${t().def}</p><button class="link" data-go="metodo">${t().defMore} →</button></div>`;
+function dates(){const P=NAR._?(LG==='en'&&NAR._.periodoE?NAR._.periodoE:NAR._.periodo):'';const r=x=>{const[a,b]=x.split('|');return`<dt>${a}</dt><dd>${esc(b)}</dd>`};return `<dl class="dates">${r(t().dIdx)}${P?r(t().dNar(P)):''}${r(t().dCon)}</dl>`}
+function ctl(){const W=[...PIL].sort((x,y)=>y.w-x.w).map(q=>`${t().short[q.k]} ${Math.round(q.w*100)} %`).join(' · ');
+ return `<div class="ctls"><div class="ctl"><span class="cl">${t().scLab}</span><div class="seg" id="sc"><button data-s="r" aria-pressed="${SC==='r'}">${t().scR}</button><button data-s="f" aria-pressed="${SC==='f'}">${t().scF}</button></div><p class="note">${SC==='f'?t().scNoteF:t().scNoteR}</p></div>
+ ${lay==='i'?`<div class="ctl"><span class="cl">${t().wLab}</span><div class="seg" id="wm"><button data-w="o" aria-pressed="${WM==='o'}">${t().wObs}</button><button data-w="e" aria-pressed="${WM==='e'}">${t().wEq}</button></div><p class="note">${WM==='e'?t().wNoteE:t().wNoteO(W)}</p></div>`:''}</div>`}
 function spark(h,w,y0,y1){if(!h)return'';const W=340,H=100,n=h.length,X=i=>30+i*(W-38)/(n-1),Y=v=>8+(100-v)*(H-28)/100;
  const path=a=>{let d='',pen=false;a.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t().evo)}">${[0,50,100].map(v=>`<line x1="30" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262626"/><text x="24" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')}
@@ -430,9 +431,20 @@ function chrome(){document.documentElement.lang=LG;document.title=t().title;$('h
  const ld=$('load');if(ld&&!ld.dataset.err)ld.textContent=t().loading}
 function render(keep){chrome();document.body.classList.toggle('nomap',!isMap());if(map&&isMap())map.invalidateSize({animate:false});
  const ss=$('side').scrollTop;
- $('body').innerHTML=Y((!isMap()?doc():sel?country():home())+`<p class="note" style="margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)">${t().sis}</p>`);
+ $('body').innerHTML=Y((!isMap()?doc():sel?country():home())+`<p class="note" style="margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)">${t().sis}</p>`);if(isMap())accify();
  if(keep)$('side').scrollTop=ss;else{$('side').scrollTop=0;if(SM()){if(sel&&isMap())$('side').scrollIntoView({block:'start'});else if(!isMap())scrollTo(0,0)}}
  if(layer){layer.setStyle(style);if(sel&&byA[sel]&&isMap())byA[sel].bringToFront()}legend()}
+// Secciones desplegables: solo una abierta a la vez, para no tener que hacer scroll sin fin
+let OPEN=null,ACX=null;
+function accify(){const cx=view+'/'+nar+'/'+(sel||'');if(cx!==ACX){OPEN=sel?'*':view==='narrativas'?t().where:null;ACX=cx}let first=null;
+ for(const sec of [...$('body').children]){if(!sec.classList.contains('sec'))continue;const l=sec.firstElementChild;
+  if(!l||!l.matches('p.lab')||sec.querySelector('.ctls,.opt'))continue;
+  const d=document.createElement('details');d.className='acc';d.name='acc';const su=document.createElement('summary');sec.before(d);su.appendChild(l);d.append(su,sec);
+  const k=l.textContent;if(!first)first=d;if(OPEN===k)d.open=true}
+ if(OPEN==='*'&&first){first.open=true;OPEN=first.querySelector('summary').textContent}}
+$('body').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.acc'))return;const k=d.querySelector('summary').textContent;
+ if(d.open){OPEN=k;for(const o of $('body').querySelectorAll('details.acc[open]'))if(o!==d)o.open=false;requestAnimationFrame(()=>{const r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight-80)d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
+ else if(OPEN===k)OPEN=null},true);
 $('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go){setView(b.dataset.go);return}
  if(b.dataset.nar){view='narrativas';nar=b.dataset.nar;sel=b.dataset.na||null;nav();render();if(map)world();return}
