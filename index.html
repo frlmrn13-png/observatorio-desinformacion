@@ -14,7 +14,7 @@
    PICTURE: el mapamundi coloreado ocupa todo el espacio que deja el panel.
    COLOUR and TYPE: los de la plataforma hermana (observatorio-sociocultural): negro #000, superficie #0e0e0e, texto #ededed; un solo tono por medida, claro = poco y oscuro = mucho: verde azulado para exposición, azul para cobertura; rayas = pocos datos. Inter.
    LAYOUT: como la plataforma hermana: cabecera (título, subtítulo con fechas, pestañas, ES/EN); mapa grande con capas arriba al centro y leyenda plegable abajo a la izquierda; panel de 380px con scroll propio. En móvil (<800px) se desplaza la página entera: mapa de 62vh y panel debajo. */
-:root{color-scheme:dark;--bg:#000000;--panel:#0e0e0e;--sea:#0b1a2c;--ink:#ededed;--mut:#9b9b9b;--line:#262626;--soft:#1a1a1a;--acc:#f2f2f2;--land:#474747;--blue:#7fb6dd}
+:root{color-scheme:dark;--bg:#000000;--panel:#0e0e0e;--sea:#0d1c2a;--ink:#ededed;--mut:#9b9b9b;--line:#262626;--soft:#1a1a1a;--acc:#f2f2f2;--land:#2e343a;--blue:#7fb6dd}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
@@ -109,11 +109,11 @@ body.nomap #main{grid-template-columns:minmax(0,1fr)}body.nomap #mapw{display:no
 #leg{max-width:280px;padding:0;background:rgba(14,14,14,.94)}#leg .legh{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;padding:9px 12px;text-align:left;font-weight:600;font-size:12.5px;color:var(--ink)}#leg .legh span{color:var(--mut);font-size:16px;line-height:1}
 #legC{padding:0 12px 10px}#legD{margin:0 0 8px;font-size:12px;color:var(--mut);line-height:1.4}
 #legL{list-style:none;margin:0;padding:0}#legL li{display:flex;align-items:center;gap:8px;font-size:12px;color:#e0e0e0;padding:2px 0}#legL li i{width:14px;height:11px;border-radius:2px;flex:none}#legL li em{margin-left:auto;font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums;padding-left:12px}
-#legL li i.h{background:repeating-linear-gradient(-45deg,#5c5c5c 0 2px,#151515 2px 6px);outline:1px solid #2a2a2a}#legL li i{width:18px!important;height:12px!important;border-radius:3px!important}#legL li i.n{background:#474747;border:1px solid #6b7f95}
+#legL li i.h{background:repeating-linear-gradient(-45deg,#9aa3ad 0 2px,#0d1c2a 2px 6px);outline:1px solid #2a3440}#legL li i{width:18px!important;height:12px!important;border-radius:3px!important}#legL li i.n{background:#2e343a;border:1px solid #5a6068}
 #leg .tip{margin:8px 0 0;font-size:11.5px;font-style:italic;color:#7d7d7d}
 .dom{border-left:3px solid var(--acc2);padding:2px 0 2px 12px;margin:0 0 16px}.dom h4{margin:0 0 4px;font:600 14px/1.3 Inter,system-ui,sans-serif}.dom p{margin:0 0 6px;font-size:13px;color:var(--mut)}.dom ul{margin:0;padding-left:16px}.dom li{font-size:12.5px;margin:3px 0;color:var(--mut)}.dom a{color:var(--ink);text-decoration-color:#555}
 .dom button.link{font-size:12.5px;padding:2px 0}
-:root{--acc2:#2f9e95}
+:root{--acc2:#44b2aa}
 @media(max-width:1100px){#main{grid-template-columns:minmax(0,1fr) 340px}#top .tabs button{padding:0 9px;font-size:12.5px}}
 .ctlc{display:flex;align-items:center;gap:8px;flex:none}
 @media(max-width:800px){
@@ -322,7 +322,9 @@ const NM=a=>{if(a==='XS')return LG==='es'?'Somalilandia':'Somaliland';try{return
 const RISK=[[0,[230,245,200]],[25,[246,217,138]],[45,[255,154,106]],[65,[255,111,89]],[100,[196,48,36]]],COV=[[0,[205,230,248]],[50,[88,150,200]],[100,[24,72,140]]];
 const ramp=(st,v)=>{for(let i=1;i<st.length;i++){const[a,ca]=st[i-1],[b,cb]=st[i];if(v<=b){const k=(v-a)/(b-a);return`rgb(${ca.map((x,j)=>Math.round(x+(cb[j]-x)*k)).join(',')})`}}return`rgb(${st.at(-1)[1].join(',')})`};
 const BIN=v=>v<25?0:v<45?1:v<65?2:3;const band=v=>t().bands[BIN(v)];
-const PUR=['#cdeeea','#7fd0c6','#2f9e95','#0d5e5b'],BLU=['#d3e7f7','#8dbde6','#4a8cc8','#1b4f8f'];const cI=v=>PUR[BIN(v)];
+// Paleta en OKLCH: dos rampas de un solo tono (verde azulado 188° para el índice, violeta 295° para narrativas y pulso),
+// L 0,94 → 0,57: el más oscuro es el valor más alto y aun así contrasta ≥3,6:1 con el mar (L 0,22, azul 250°)
+const PUR=['#d2f3ef','#8ad4cd','#44b2aa','#008b83'],BLU=['#ece8fe','#c7bbf0','#a48fe1','#7f61c5'];const cI=v=>PUR[BIN(v)];
 const NB=v=>v<25?0:v<50?1:v<75?2:3;const cN=v=>BLU[NB(v)];
 // Narrativas y pulso: veces la media mundial (×2 = el doble). Tramos: <0,75 por debajo, 0,75-1,5 en la media, 1,5-2,5 el doble, 2,5+ triple o más
 const RAT=(v,m)=>v==null||!m?null:v/m,RB=r=>r<.75?0:r<1.5?1:r<2.5?2:3,RX=r=>r==null?'—':r>=1.5?'×'+Math.round(r):r>=.75?'≈×1':'<×1',RC=r=>BLU[RB(r)];
@@ -344,9 +346,9 @@ const better=v=>{const xs=Object.values(IDX).filter(d=>d.c>=50).map(d=>fv(d,lay)
 const nv=a=>nar&&NAR[nar]&&NAR[nar].c[a]!=null?NAR[nar].c[a]:null;
 const nsc=v=>{if(v==null)return null;const m=Math.max(...Object.values(NAR[nar].c));return 100*Math.sqrt(v/m)};
 const avg=k=>{const v=Object.values(IDX).filter(d=>d.c>=50&&fv(d,k)!=null).map(d=>fv(d,k));return Math.round(v.reduce((a,b)=>a+b,0)/v.length)};
-function fill(a){if(mv()==='indice'){const d=IDX[a];if(d&&d.c<50)return'url(#hg)';const v=val(a);if(v==null)return'#474747';return d.x!=null&&d.x<3?`url(#hp${BIN(v)})`:cI(v)}
- const N=NAR[nar],r=RAT(nv(a),N.m);if(r==null)return'#474747';return N.k&&N.k[a]!=null&&N.k[a]<20?`url(#hb${RB(r)})`:RC(r)}
-function style(f){const a=f.properties.a,on=a&&a===sel&&isMap();return{fillColor:fill(a),fillOpacity:sel&&isMap()&&!on?.7:1,color:on?'#ffffff':f.properties.sm?'#9fb3c8':'#6b7f95',weight:on?1.8:f.properties.sm?1:.5,lineJoin:'round'}}
+function fill(a){if(mv()==='indice'){const d=IDX[a];if(d&&d.c<50)return'url(#hg)';const v=val(a);if(v==null)return'#2e343a';return d.x!=null&&d.x<3?`url(#hp${BIN(v)})`:cI(v)}
+ const N=NAR[nar],r=RAT(nv(a),N.m);if(r==null)return'#2e343a';return N.k&&N.k[a]!=null&&N.k[a]<20?`url(#hb${RB(r)})`:RC(r)}
+function style(f){const a=f.properties.a,on=a&&a===sel&&isMap();return{fillColor:fill(a),fillOpacity:sel&&isMap()&&!on?.85:1,color:on?'#ffffff':f.properties.sm?fill(a):'#0d1c2a',weight:on?1.8:f.properties.sm?1.4:.6,lineJoin:'round'}}
 function legend(){const li=(c,l,r,cls)=>`<li><i ${cls?`class="${cls}"`:`style="background:${c}"`}></i>${l}${r!=null?`<em>${r}</em>`:''}</li>`;
  if(mv()==='indice'){$('legT').textContent=(lay==='i'?t().legIdx:t().short[lay]+' (0-100)')+(lay==='i'&&WM!=='o'?' · '+t().legEq:'');
   $('legD').textContent=Y((lay!=='i'?pn(lay,0)+'. ':'')+t().legDesc+' '+(SC==='f'?t().legFix:t().legRel));
@@ -420,14 +422,14 @@ function narDetail(N){const has=Object.keys(N.c).length>0;
  ${fcSec(N)}`}
 function country(){const back=`<button class="back" id="bk">← ${view==='indice'?t().allC:t().backN}</button>`;
  if(view==='narrativas'){const N=NAR[nar],v=nv(sel);
-  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(nx(N,'n'))}</p><div class="score"><span class="big" style="font-size:44px">${v==null?'—':RX(RAT(v,N.m))}</span>${v!=null?`<span class="chip" style="background:${RC(RAT(v,N.m))};color:${RB(RAT(v,N.m))>1?'#fff':'#0b0b0b'}">${t().covL[3-RB(RAT(v,N.m))]}</span>`:''}</div><p class="meta">${v==null?t().noCov:t().covOf(RAT(v,N.m),n0(v*1000),n0(N.m*1000))}</p>${v!=null&&N.k&&N.k[sel]!=null?`<p class="meta">${t().based(N.k[sel])}</p>`:''}${N.v&&N.v[sel]?`<p class="meta">${t().fcApart(N.v[sel])}</p>`:''}
+  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(nx(N,'n'))}</p><div class="score"><span class="big" style="font-size:44px">${v==null?'—':RX(RAT(v,N.m))}</span>${v!=null?`<span class="chip" style="background:${RC(RAT(v,N.m))};color:#0b0b0b">${t().covL[3-RB(RAT(v,N.m))]}</span>`:''}</div><p class="meta">${v==null?t().noCov:t().covOf(RAT(v,N.m),n0(v*1000),n0(N.m*1000))}</p>${v!=null&&N.k&&N.k[sel]!=null?`<p class="meta">${t().based(N.k[sel])}</p>`:''}${N.v&&N.v[sel]?`<p class="meta">${t().fcApart(N.v[sel])}</p>`:''}
   ${IDX[sel]&&IDX[sel].c>=50?`<p class="meta">${t().expo}: <b>${IDX[sel].i}</b></p>`:''}</div>${narDetail(N)}`}
  const d=IDX[sel];if(!d)return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${t().noData}</p></div>`;
  const ok=d.c>=50,v=ok?fv(d,lay):null;
  const Y0='{AV0}',tv=SC==='f'?d.ta:d.t,vs=SC==='f'?t().vsF(Y0):t().vs(Y0);
  const delta=ok&&tv!=null&&!(lay==='i'&&WM!=='o')?(tv===0?t().same(Y0):`${tv>0?t().up:t().down} ${Math.abs(tv)} ${Math.abs(tv)===1?t().pt:t().pts} ${vs}`):'';
  return `${back}<div class="hero"><h2>${esc(NM(sel))}</h2><p class="meta">${esc(t().short[lay])} · ${t().yrs} · ${t().scLab.toLowerCase()} ${(SC==='f'?t().scF:t().scR).toLowerCase()}</p>
- ${ok?`<div class="score"><span class="big">${v}</span><span class="chip" style="background:${cI(v)};color:${BIN(v)>1?'#fff':'#0b0b0b'}">${band(v)}</span></div><p class="meta">${t().rel(better(v))}</p>${lay!=='i'?`<p class="meta">${t().total}: <b>${tot(d)}</b>${delta?` · ${delta}`:''}</p>`:delta?`<p class="meta">${delta}</p>`:''}${lay==='i'&&WM==='o'&&SC==='r'&&d.u?`<p class="meta">${t().unc(d.u[0],d.u[1])}</p>`:''}${lay==='i'&&WM==='o'&&SC==='r'&&d.sw?`<p class="meta">${t().sens(d.sw[0],d.sw[1],d.sr[0],d.sr[1],IDXM.sens?IDXM.sens.paises:'—',Math.round(100*(IDXM.sens||{}).min),Math.round(100*(IDXM.sens||{}).max))}</p>`:''}${d.x!=null&&d.x<3?`<p class="meta" style="color:#f6d98a">${t().fewExp(d.x)}</p>`:''}`:`<p class="meta">${t().notEnough}</p>`}</div>
+ ${ok?`<div class="score"><span class="big">${v}</span><span class="chip" style="background:${cI(v)};color:#0b0b0b">${band(v)}</span></div><p class="meta">${t().rel(better(v))}</p>${lay!=='i'?`<p class="meta">${t().total}: <b>${tot(d)}</b>${delta?` · ${delta}`:''}</p>`:delta?`<p class="meta">${delta}</p>`:''}${lay==='i'&&WM==='o'&&SC==='r'&&d.u?`<p class="meta">${t().unc(d.u[0],d.u[1])}</p>`:''}${lay==='i'&&WM==='o'&&SC==='r'&&d.sw?`<p class="meta">${t().sens(d.sw[0],d.sw[1],d.sr[0],d.sr[1],IDXM.sens?IDXM.sens.paises:'—',Math.round(100*(IDXM.sens||{}).min),Math.round(100*(IDXM.sens||{}).max))}</p>`:''}${d.x!=null&&d.x<3?`<p class="meta" style="color:#f6d98a">${t().fewExp(d.x)}</p>`:''}`:`<p class="meta">${t().notEnough}</p>`}</div>
  <div class="sec"><p class="lab">${t().four}</p><p class="note" style="margin:0 0 12px">${t().sep}</p>
  ${PIL.map(q=>{const x=fv(d,q.k),m=avg(q.k);return`<div class="fac${q.k===lay?' on':''}"><button class="ft" data-k="${q.k}" aria-pressed="${q.k===lay}"><span>${esc(t().short[q.k])} <small style="display:inline;margin:0">· ${t().wIdx(WQ(q.k))}</small></span><b>${x??'—'}</b></button><div class="bar"><i style="width:${x||0}%;background:${x==null?'transparent':cI(x)}"></i><em style="left:${m}%"></em></div><small>${x==null?esc(pn(q.k,1)):esc(pn(q.k,0))+'. '+(x-m>=5?t().cmpHi(m):m-x>=5?t().cmpLo(m):t().cmpEq(m))[0].toUpperCase()+(x-m>=5?t().cmpHi(m):m-x>=5?t().cmpLo(m):t().cmpEq(m)).slice(1)+'.'}</small></div>`}).join('')}
  ${d.s!=null?`<p class="note">${t().rsf(dec(d.s.toFixed(1)))}</p>`:''}</div>
@@ -481,7 +483,8 @@ const legSet=o=>{$('legC').hidden=!o;$('legB').setAttribute('aria-expanded',o);$
 $('legB').addEventListener('click',()=>legSet($('legC').hidden));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LG=b.dataset.l;try{localStorage.setItem('obs_lang',LG)}catch(x){}render()});
-function world(){if(map){map.invalidateSize({animate:false});if(!map.getSize().x)return}if(map)map.flyTo([28,12],Math.max(map.getMinZoom(),innerWidth<=760?1:2),{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.6})}
+const WB=window.L?L.latLngBounds([[-56,-170],[83,180]]):null;
+function world(){if(map){map.invalidateSize({animate:false});if(!map.getSize().x)return}if(map)map.flyToBounds(WB,{padding:[12,12],duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.6})}
 function go(a,fly){if(!isMap())view='indice';sel=a;nav();render();const l=byA[a];if(map)map.invalidateSize({animate:false});if(fly&&l&&map&&map.getSize().x)map.flyToBounds(l.getBounds(),{padding:[40,40],maxZoom:4,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.8})}
 let opts=[],hi=0;const q=$('q'),sug=$('sug');const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 q.addEventListener('input',()=>{const s=norm(q.value.trim());if(!s){sug.hidden=true;return}
@@ -498,11 +501,11 @@ Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(
  IDXM=idx._||{};delete idx._;IDX=idx;NAR=nr;nar=Object.keys(nr).find(k=>k!=='_');if(!parse())view='indice';history.replaceState({d:0},'',hashOf());
  if(!window.L)throw 0;
  const small=innerWidth<760;
- map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-62,-180],[84,180]],maxBoundsViscosity:1,worldCopyJump:false,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
+ map=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:7,maxBounds:[[-66,-200],[88,200]],maxBoundsViscosity:1,worldCopyJump:false,zoomControl:false,renderer:L.svg({padding:1})}).setView([28,12],small?1:2);
  L.control.zoom({position:'topleft'}).addTo(map);
- // Alejar solo hasta que el mundo ocupe todo el ancho del mapa: sin mundo diminuto ni fondo vacío
- const fitMin=()=>{const w=map.getSize().x;if(!w)return;const z=Math.ceil(Math.log2(w/256)*4)/4;map.setMinZoom(Math.max(0,z));if(map.getZoom()<z)map.setZoom(z,{animate:false})};
- fitMin();map.on('resize',fitMin);
+ // Alejar solo hasta ver el mundo entero, con un pequeño margen y sin cortes: ni más pequeño ni recortado
+ const fitMin=()=>{if(!map.getSize().x)return;const z=Math.max(0,Math.floor(map.getBoundsZoom(WB,false,L.point(24,24))*4)/4);map.setMinZoom(z);if(map.getZoom()<z)map.setZoom(z,{animate:false})};
+ fitMin();map.on('resize',fitMin);if(!sel)map.fitBounds(WB,{padding:[12,12],animate:false});
  map.on('dragstart zoomstart',()=>{if(layer)layer.eachLayer(l=>l.closeTooltip())});
  map.attributionControl.setPrefix(false).addAttribution('Natural Earth · V-Dem · RSF · GDELT');
  // Islas y territorios pequeños: contorno claro para que se vean sobre el mar
@@ -511,8 +514,8 @@ Promise.all(['mundo.json','indice.json','narrativas.json'].map(f=>fetch(f).then(
   l.bindTooltip(()=>{const n=a?NM(a):f.properties.n;let v;if(mv()==='indice'){v=a?val(a):null;v=v==null?t().nodata:v}else{v=a?nv(a):null;v=v==null?t().nodata:RX(RAT(v,NAR[nar].m))+' '+t().vsAvg}return`${esc(n)} · ${v}`},{sticky:true,className:'tt',direction:'top',offset:[0,-8]});
   l.on({mouseover:()=>{if(a!==sel)l.setStyle({weight:1.6,color:'#ffffff'})},mouseout:()=>{layer.resetStyle(l);if(sel&&byA[sel]&&isMap())byA[sel].bringToFront()},click:()=>{if(a)go(a,false)}})}}).addTo(map);
  const svg=map.getRenderer(layer)._container,NS='http://www.w3.org/2000/svg',defs=document.createElementNS(NS,'defs');
- const pat=(id,c)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#151515"/><rect width="2.5" height="6" fill="${c}"/></pattern>`;
- defs.innerHTML=pat('hg','#5c5c5c')+PUR.map((c,i)=>pat('hp'+i,c)).join('')+BLU.map((c,i)=>pat('hb'+i,c)).join('');svg.insertBefore(defs,svg.firstChild);
+ const pat=(id,c)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#0d1c2a"/><rect width="2.5" height="6" fill="${c}"/></pattern>`;
+ defs.innerHTML=pat('hg','#9aa3ad')+PUR.map((c,i)=>pat('hp'+i,c)).join('')+BLU.map((c,i)=>pat('hb'+i,c)).join('');svg.insertBefore(defs,svg.firstChild);
  const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('mapw'));
  const ar=b=>{if(!b.isValid())return-1;const x=b.getNorthEast(),y=b.getSouthWest();return(x.lat-y.lat)*(x.lng-y.lng)};for(const a in LS)byA[a]=LS[a].reduce((m,l)=>ar(l.getBounds())>ar(m.getBounds())?l:m);
  $('load').remove();render();if(sel&&byA[sel])map.fitBounds(byA[sel].getBounds(),{padding:[40,40],maxZoom:4})}).catch(()=>{const ld=$('load');if(ld){ld.dataset.err=1;ld.textContent=t().loadErr}});
