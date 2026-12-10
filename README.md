@@ -35,7 +35,7 @@ Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3,
 
 ## Límites
 
-Corregidos o en parte: índice relativo (escala fija y evolución), pesos a mano (sensibilidad y pesos a medida), mezcla de fechas (cada vista muestra las suyas) y sesgo europeo de las narrativas (desglose por regiones; la lista sigue saliendo de EDMO).
+Corregidos o en parte: índice relativo (escala fija y evolución), pesos a mano (análisis de sensibilidad y comparación con pesos iguales), mezcla de fechas (cada vista muestra las suyas) y sesgo europeo de las narrativas (desglose por regiones; la lista sigue saliendo de EDMO).
 
 Pendientes o sin arreglo con datos públicos: factor de bulos verificados (falta la clave de Google Fact Check Tools); V-Dem refleja valoraciones de expertos; GDELT mide cobertura en medios, no difusión, y lee mejor los países con muchos medios digitales; la mensajería cerrada, TikTok y muchos medios en idiomas locales quedan fuera; el Media Literacy Index solo cubre 41 países europeos y Freedom on the Net 38.
 
