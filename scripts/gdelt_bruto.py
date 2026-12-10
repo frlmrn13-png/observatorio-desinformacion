@@ -21,8 +21,9 @@ csv.field_size_limit(10 ** 9)
 
 # Señal de desinformación: temas GKG o palabras en título/URL (varios idiomas)
 D_TEMAS = {'INFO_HOAX'}
-D_RE = re.compile(r'fake|hoax|misleading|fact.?check|disinform|misinform|debunk|false claim|conspiracy theor|propaganda|'
-                  r'bulo|desinformaci|noticia falsa|noticias falsas|infox|désinform|fausse information|fausses informations|'
+# Con límites de palabra en 'fake' y 'bulo': sin ellos contaban palabras como el albanés 'zbulon' (revela) o 'fabulous'
+D_RE = re.compile(r'(?<![a-z])fake(?!nham|lous)|deepfake|hoax|misleading|fact.?check|disinform|misinform|debunk|false claim|conspiracy theor|propaganda|'
+                  r'(?<![a-zà-ÿ])bulos?(?![a-z])|desinformaci|noticia falsa|noticias falsas|infox|désinform|fausse information|fausses informations|'
                   r'falschmeldung|falschinformation|desinformation|dezinform|фейк|дезинформ|bufala|notizia falsa|lažn|nepravd|'
                   r'nepwaarheid|nepnieuws|desinforma|faktencheck|vérification|verificaci', re.I)
 N = {  # narrativa: (temas GKG, expresión en título/URL, exige señal de desinformación)
@@ -61,6 +62,7 @@ def leer(url):
 
 def procesa(ts):
     tot = collections.Counter(); hit = {k: collections.Counter() for k in N}; hfc = {k: collections.Counter() for k in N}; ej = {k: [] for k in N}
+    pul = collections.Counter()  # pulso: noticias que hablan de bulos o desinformación, sean del tema que sean
     ok = 0
     for suf in ('.gkg.csv.zip', '.translation.gkg.csv.zip'):
         b = leer(BASE + ts + suf)
@@ -77,12 +79,13 @@ def procesa(ts):
             m = TIT.search(r[26]); tit = html.unescape(m.group(1)).strip() if m else ''
             txt = tit + ' ' + r[4]
             dis = bool(temas & D_TEMAS) or bool(D_RE.search(txt))
+            if dis and not FC_RE.search(txt): pul[pais] += 1
             for k, (T, _, exige) in N.items():
                 if (temas & T or NRE[k].search(txt)) and (dis or not exige):
                     if FC_RE.search(txt): hfc[k][pais] += 1; continue
                     hit[k][pais] += 1
                     if tit and len(ej[k]) < 3 and titular_ok(k, tit): ej[k].append([tit, r[4], dom, pais, ts[:8]])
-    return ok, tot, hit, ej, hfc
+    return ok, tot, hit, ej, hfc, pul
 
 DOM = {}
 def carga_dominios():
@@ -97,10 +100,10 @@ def main():
     ts = []; t = ini
     while t < fin:
         ts.append(t.strftime('%Y%m%d%H%M%S')); t += datetime.timedelta(minutes=PASO)
-    tot = collections.Counter(); hit = {k: collections.Counter() for k in N}; hfc = {k: collections.Counter() for k in N}; ej = {k: [] for k in N}; leidos = 0
+    tot = collections.Counter(); hit = {k: collections.Counter() for k in N}; hfc = {k: collections.Counter() for k in N}; ej = {k: [] for k in N}; leidos = 0; pul = collections.Counter()
     with ProcessPoolExecutor(PROC, initializer=carga_dominios) as ex:
-        for i, (ok, a, b, c, f) in enumerate(ex.map(procesa, ts, chunksize=4)):
-            leidos += ok; tot.update(a)
+        for i, (ok, a, b, c, f, g) in enumerate(ex.map(procesa, ts, chunksize=4)):
+            leidos += ok; tot.update(a); pul.update(g)
             for k in N: hit[k].update(b[k]); ej[k] += c[k]; hfc[k].update(f[k])
             if i % 200 == 0: print(f'{i}/{len(ts)} intervalos, {sum(tot.values())} noticias', flush=True)
     if leidos < 0.8 * 2 * len(ts):
@@ -116,7 +119,8 @@ def main():
         out[k] = {'from': ini.strftime('%Y%m%dT%H%M%SZ'), 'to': fin.strftime('%Y%m%dT%H%M%SZ'), 'c': c, 'w': None, 'a': arts[:25],
                   'k': {p: hit[k][p] for p in c}, 'v': {p: hfc[k][p] for p in hfc[k] if hfc[k][p]}, 'fuente': 'gkg',
                   'kt': {p: hit[k][p] for p in hit[k] if hit[k][p]}}  # coincidencias de todos los países, para el desglose por regiones
-    out['_totales'] = dict(tot)  # noticias leídas por país (denominador del desglose por regiones)
+    out['_totales'] = dict(tot)  # noticias leídas por país (denominador del desglose por regiones y del pulso)
+    out['_pulso'] = dict(pul)  # noticias sobre bulos o desinformación por país, sin contar verificaciones (numerador del pulso)
     out['_resumen'] = {'ficheros_leidos': leidos, 'intervalos': len(ts), 'paso_min': PASO, 'noticias': sum(tot.values()),
                        'paises': len(tot), 'coincidencias': {k: sum(hit[k].values()) for k in N}, 'verificaciones_aparte': {k: sum(hfc[k].values()) for k in N}}
     json.dump(out, open('datos/gdelt.json', 'w'), ensure_ascii=False, separators=(',', ':'))

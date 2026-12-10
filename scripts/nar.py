@@ -66,5 +66,21 @@ M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
 f = lambda x: f'{x.day} {M[x.month-1]}'
 ME = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 out['_'] = {'periodo': f'del {f(fr)} al {f(to)} de {to.year}', 'periodoE': f'{fr.day} {ME[fr.month-1]} to {to.day} {ME[to.month-1]} {to.year}', 'desde': f(fr), 'hasta': f(to)}
+# Pulso: de cada 100.000 noticias de un país en el periodo, cuántas hablan de bulos o desinformación
+# (sin contar las verificaciones). Solo países con al menos 1.000 noticias leídas.
+PUL = {}
+for n, v in (src.get('_pulso') or {}).items():
+    a = a2(n)
+    if a: PUL[a] = PUL.get(a, 0) + v
+if PUL and TOT:
+    out['_']['pulso'] = {a: [round(100000 * PUL.get(a, 0) / t), PUL.get(a, 0)] for a, t in sorted(TOT.items()) if t >= 1000}
+# Verificaciones de todo el mundo (feed ClaimReview): por narrativa y resumen
+V = src.get('_verificaciones')
+if V:
+    for k in meta:
+        x = (V.get('nar') or {}).get(k) or {}
+        out[k]['fc'] = {'n': x.get('n', 0), 'reg': x.get('reg', {}), 'ej': x.get('ej', [])}
+    out['_']['verif'] = {kk: V.get(kk) for kk in ('desde', 'hasta', 'fuente', 'total', 'regiones', 'plataformas', 'con_enlace', 'descartadas')}
+    out['_']['verif']['editores'] = V.get('editores', [])[:12]; out['_']['verif']['nEd'] = len(V.get('editores', []))
 json.dump(out, open(sys.argv[3], 'w'), separators=(',', ':'), ensure_ascii=False)
 print(len(out)-1, 'narrativas; sin mapear:', sorted(miss))
