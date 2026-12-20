@@ -29,6 +29,10 @@ Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3,
 
 **Pulso.** `gdelt_bruto.py` cuenta también, por país, las noticias que hablan de bulos o desinformación sin ser verificaciones (`_pulso`). `nar.py` lo convierte en noticias por cada 100.000 (`_.pulso`, países con al menos 1.000 noticias) y la web muestra los que tienen al menos 20. Se actualiza cada día, a diferencia del índice anual.
 
+## Historial de los datos
+
+`historial.html` muestra cómo cambian los datos con el tiempo: noticias y países por narrativa, cuota de cada país frente a la media mundial, pulso y verificaciones día a día, y la evolución del índice de cada país de 2000 a 2025 (escala fija, campo `h` de `indice.json`). Lee `historial.json`, que guarda una copia por día de las cifras de `narrativas.json` (más las ediciones del índice vigentes). La rutina diaria ejecuta `python3 scripts/historial.py` después de `nar.py`, y `auditar.py` comprueba que no se pierde ningún día y que el último coincide con `narrativas.json`. `python3 scripts/historial.py --reconstruir` rehace el historial desde el registro de git (necesita el historial completo).
+
 ## Estructura
 
 - `index.html`: la plataforma (Leaflet 1.9.4 desde cdnjs).
@@ -49,7 +53,7 @@ Cada día a las 7:58 (hora de Madrid) una tarea automática:
 
 1. `scripts/actualizar_gdelt.py` descarga de GDELT la cobertura por país, los totales, el pulso y los titulares de cada narrativa (últimas 12 semanas), y después las verificaciones del feed ClaimReview. Si alguna parte falla, conserva su dato anterior.
 2. Un agente comprueba si EDMO, RSF o V-Dem han publicado datos nuevos y lo avisa para revisión humana; no los incorpora solo.
-3. `scripts/nar.py` regenera `narrativas.json`, con el desglose por regiones, las verificaciones y el pulso.
+3. `scripts/nar.py` regenera `narrativas.json`, con el desglose por regiones, las verificaciones y el pulso, y `scripts/historial.py` añade la copia del día a `historial.json`.
 4. `scripts/auditar.py` valida los datos (códigos de país, rangos, enlaces, que no se pierda cobertura) y un agente auditor independiente revisa el diff.
 5. Solo si las dos auditorías aprueban, se hace commit en `main` y Vercel publica.
 

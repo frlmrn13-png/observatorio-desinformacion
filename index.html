@@ -177,7 +177,7 @@ es:{title:'Observatorio de desinformación',tabs:['Mundo','Narrativas','Cómo tr
  fotn:v=>`Freedom on the Net 2026: <b>${v}</b> sobre 100 (más alto, más libertad en internet).`,mli:(v,r)=>`Media Literacy Index 2026: <b>${v}</b> sobre 100, puesto ${r} de 41 países europeos (más alto, más resistencia a la desinformación).`,
  contrastNote:'Son fuentes independientes que no entran en la puntuación: sirven para comprobar si coinciden con ella.',
  narBias:'Las narrativas salen de verificadores europeos (EDMO). Más abajo verás cuánto pesan en otras regiones.',
- wCu:'A medida',sis:'Plataforma hermana: <a href="https://observatorio-sociocultural.vercel.app/" target="_blank" rel="noopener">Observatorio de inteligencia sociocultural</a>, con riesgo geopolítico, tendencias sociales y narrativas públicas.',subAll:'Exposición a la desinformación por país y narrativas más verificadas',
+ wCu:'A medida',his:'<a href="historial.html">Historial de los datos</a>: cómo cambian día a día las narrativas, los países y el pulso, y el índice desde 2000.',sis:'Plataforma hermana: <a href="https://observatorio-sociocultural.vercel.app/" target="_blank" rel="noopener">Observatorio de inteligencia sociocultural</a>, con riesgo geopolítico, tendencias sociales y narrativas públicas.',subAll:'Exposición a la desinformación por país y narrativas más verificadas',
  short:{i:'Total',g:'Gobierno',e:'Extranjero',p:'Partidos',r:'Prensa'},legIdx:'Índice de exposición (0-100)',legDesc:'Cuanto más oscuro, más expuesto.',legRel:'Compara con los demás países: 50 es un país típico.',legFix:'Escala fija: compara con todos los países y años desde {Y0}.',
  bandsL:['Muy alta','Alta','Moderada','Baja'],few2:'Pocos datos: no sacar conclusiones',noD:'Sin datos',tip:'Pasa el ratón o toca un país para ver su cifra.',
  legNar:'frente a la media mundial',legNarD:'Cuánto hablan de la narrativa los medios del país comparado con la media mundial. ×2 = el doble. Más oscuro, más por encima.',smallL:'Muestra pequeña (menos de 20 noticias)',covL:['Muy por encima','Por encima','En la media','Por debajo'],
@@ -225,7 +225,7 @@ en:{title:'Disinformation Observatory',tabs:['World','Narratives','How the AI wo
  fotn:v=>`Freedom on the Net 2026: <b>${v}</b> out of 100 (higher means more internet freedom).`,mli:(v,r)=>`Media Literacy Index 2026: <b>${v}</b> out of 100, rank ${r} of 41 European countries (higher means more resilience to disinformation).`,
  contrastNote:'These are independent sources that do not feed into the score: they show whether it agrees with them.',
  narBias:'The narratives come from European fact-checkers (EDMO). Further down you can see how much they matter in other regions.',
- wCu:'Custom',sis:'Sister platform: <a href="https://observatorio-sociocultural.vercel.app/" target="_blank" rel="noopener">Sociocultural Intelligence Observatory</a>, with geopolitical risk, social trends and public narratives.',subAll:'Exposure to disinformation by country and most fact-checked narratives',
+ wCu:'Custom',his:'<a href="historial.html">Data history</a> (in Spanish): how narratives, countries and the pulse change day by day, and the index since 2000.',sis:'Sister platform: <a href="https://observatorio-sociocultural.vercel.app/" target="_blank" rel="noopener">Sociocultural Intelligence Observatory</a>, with geopolitical risk, social trends and public narratives.',subAll:'Exposure to disinformation by country and most fact-checked narratives',
  short:{i:'Total',g:'Government',e:'Foreign',p:'Parties',r:'Press'},legIdx:'Exposure index (0-100)',legDesc:'The darker, the more exposed.',legRel:'Compared with other countries: 50 is a typical country.',legFix:'Fixed scale: compared with every country and year since {Y0}.',
  bandsL:['Very high','High','Moderate','Low'],few2:'Little data: draw no conclusions',noD:'No data',tip:'Hover or tap a country to see its figure.',
  legNar:'vs world average',legNarD:'How much the country\'s media cover the narrative compared with the world average. ×2 = twice as much. Darker, further above.',smallL:'Small sample (fewer than 20 stories)',covL:['Well above','Above','Around average','Below'],
@@ -445,7 +445,7 @@ function chrome(){document.documentElement.lang=LG;document.title=t().title;$('h
  const ld=$('load');if(ld&&!ld.dataset.err)ld.textContent=t().loading}
 function render(keep){chrome();document.body.classList.toggle('nomap',!isMap());if(map&&isMap())map.invalidateSize({animate:false});
  const ss=$('side').scrollTop;
- $('body').innerHTML=Y((!isMap()?doc():sel?country():home())+`<p class="note" style="margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)">${t().sis}</p>`);accify();
+ $('body').innerHTML=Y((!isMap()?doc():sel?country():home())+`<p class="note" style="margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)">${t().his}</p><p class="note" style="margin:8px 0 0">${t().sis}</p>`);accify();
  if(keep)$('side').scrollTop=ss;else{$('side').scrollTop=0;if(SM()){if(sel&&isMap())$('side').scrollIntoView({block:'start'});else if(!isMap())scrollTo(0,0)}}
  if(layer){layer.setStyle(style);if(sel&&byA[sel]&&isMap())byA[sel].bringToFront()}legend()}
 // Secciones desplegables: solo una abierta a la vez, para no tener que hacer scroll sin fin

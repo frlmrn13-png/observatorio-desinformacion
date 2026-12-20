@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historial de los datos · Observatorio de desinformación</title>
+<meta name="claude:search" content="Historial de los datos del Observatorio de desinformación, en tonos negros: cómo cambian día a día las siete narrativas, los países donde aparecen, el pulso de noticias sobre bulos y las verificaciones, y cómo ha evolucionado el índice de exposición de cada país de 2000 a 2025. Gráficas de líneas, listas de países con minigráficas y un diario de cambios. Parecido a un panel de series temporales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Misma paleta que la plataforma: negro, superficie #0e0e0e, texto #ededed.
+   Un tono por medida: verde azulado para narrativas, índigo para el índice, gris claro para el pulso. */
+:root{color-scheme:dark;--bg:#000;--panel:#0e0e0e;--soft:#1a1a1a;--line:#262626;--ink:#ededed;--mut:#9b9b9b;--nar:#89cdc3;--idx:#898ee7;--pul:#cfcfcf;--up:#9fe0c9;--down:#f0a6a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:600;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:600}
+a{color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--nar);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+header b{font-size:17px}header span{color:var(--mut);font-size:13px;display:block}
+header a{font-size:14px;text-decoration:none;border:1px solid var(--line);padding:9px 14px;border-radius:8px;background:var(--bg)}
+.lead{color:var(--mut);max-width:68ch;margin:12px 0 0}
+.hero{padding-block:32px 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 18px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 14px;font-size:14px;color:var(--mut);min-height:44px}
+.tabs button[aria-pressed=true]{background:#fff;color:#0b0b0b;border-color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 8px}
+.chart svg{width:100%;display:block;overflow:visible}
+.chart .ttl{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:6px}
+.figs{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.figs div{background:var(--panel);padding:16px}
+.figs b{display:block;font-size:36px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.figs span{color:var(--mut);font-size:14px}
+.ch{font-size:14px;font-weight:600}.ch.up{color:var(--ink)}.ch.down{color:var(--mut)}.ch.eq{color:var(--mut)}
+.def{font-size:14px;color:var(--mut);margin:10px 0 0}
+section{padding-block:40px;border-top:1px solid var(--line);margin-top:32px}
+section>.wrap>p{color:var(--mut);max-width:70ch;margin:8px 0 20px}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) 90px minmax(0,1.4fr) 70px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row.h{color:var(--mut);font-size:13px;padding-top:0}
+.row svg{width:100%;height:30px;display:block}
+.row .num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.tag.in{background:#14332c;color:var(--up)}.tag.out{background:#3a1d1d;color:var(--down)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.bars div{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.bars i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--pul)}
+.bars .num{text-align:right;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ctl input,.ctl select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ctl input{width:min(320px,100%)}
+.days div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.days .q{color:var(--mut)}
+.in{color:var(--up)}.out{color:var(--down)}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:fixed;pointer-events:none;background:#fff;color:#0b0b0b;font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:9;max-width:240px}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;color:var(--mut);font-size:14px;margin-top:32px}
+.empty{color:var(--mut);font-size:14px;padding:12px 0}
+@media(max-width:900px){.grid,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 64px 70px;}.row .sp{display:none}.bars div{grid-template-columns:92px minmax(0,1fr) 48px}.days div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><b>Observatorio de desinformación</b><span>Historial de los datos</span></div><a href="./">← Volver al mapa</a></div></header>
+
+<div class="wrap hero">
+  <h1 id="h1">Cómo cambian los datos día a día</h1>
+  <p class="lead" id="lead">Cada mañana el observatorio guarda una copia de sus datos. Aquí se ve cómo evolucionan las narrativas, los países donde aparecen, el pulso de noticias sobre bulos y, a más largo plazo, el índice de cada país.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Narrativa"></div>
+  <div class="grid">
+    <div class="chart"><div class="ttl"><span id="cT"></span><span id="cR"></span></div><svg id="big" height="300" role="img"></svg></div>
+    <div><div class="figs" id="figs"></div><p class="def" id="def"></p></div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <h2 id="pT">Países en esta narrativa</h2>
+  <p>Cuántas veces más que la media mundial hablan de la narrativa los medios de cada país, y cómo ha cambiado. «Entra» y «sale» indican si el país ganó o perdió muestra suficiente desde el primer día guardado.</p>
+  <div class="rows" id="paises"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Pulso y verificaciones</h2>
+  <p>El pulso cuenta las noticias que hablan de bulos o desinformación, por cada 100.000 noticias del país. Las verificaciones son las del feed público ClaimReview en la misma ventana de 12 semanas.</p>
+  <div class="two">
+    <div class="chart"><div class="ttl"><span>Pulso, media mundial</span><span id="pR"></span></div><svg id="pulso" height="200" role="img" aria-label="Pulso mundial por día"></svg></div>
+    <div class="chart"><div class="ttl"><span>Verificaciones en la ventana</span><span id="vR"></span></div><svg id="verif" height="200" role="img" aria-label="Verificaciones por día"></svg></div>
+  </div>
+  <div class="two" style="margin-top:24px">
+    <div><h3 style="margin-bottom:10px">Mayor pulso hoy</h3><div class="bars" id="pTop"></div></div>
+    <div><h3 style="margin-bottom:10px">Mayor cambio de pulso desde el primer día</h3><p class="def" style="margin:-4px 0 8px">Claro: sube. Oscuro: baja.</p><div class="bars" id="pCh"></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>El índice a largo plazo, 2000 a 2025</h2>
+  <p>El índice se renueva una vez al año, cuando V-Dem y RSF publican datos. Esta gráfica usa la escala fija (cada año se compara con todo el panel 2000-2025), así que si el mundo empeora, la línea sube. Solo usa V-Dem, que tiene la serie completa.</p>
+  <div class="ctl"><input id="q" list="lp" placeholder="Escribe un país para compararlo" aria-label="País"><datalist id="lp"></datalist></div>
+  <div class="chart"><div class="ttl"><span id="iT">Media mundial</span><span id="iR"></span></div><svg id="idx" height="280" role="img" aria-label="Evolución del índice"></svg><div class="leg" id="iL"></div></div>
+  <div class="two" style="margin-top:24px">
+    <div><h3 style="margin-bottom:10px">Más empeoran desde 2000</h3><div class="bars" id="iUp"></div></div>
+    <div><h3 style="margin-bottom:10px">Más mejoran desde 2000</h3><div class="bars" id="iDn"></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Diario</h2>
+  <p>Qué trajo cada copia: la ventana de datos y los países que entraron o salieron de alguna narrativa respecto al día anterior.</p>
+  <div class="days" id="days"></div>
+</div></section>
+
+<footer><div class="wrap">Datos: <a href="historial.json">historial.json</a> (una copia por día de <code>narrativas.json</code>, que genera <code>scripts/historial.py</code> en la actualización diaria) e <a href="indice.json">indice.json</a>. Fuentes originales: GDELT GKG 2.1, ClaimReview (Data Commons), V-Dem Digital Society Project v8 y RSF. <span id="upd"></span></div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fn=new Intl.NumberFormat('es-ES'), f1=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
+const fd=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'});
+const fecha=s=>fd.format(new Date(s+'T00:00:00Z'));
+let cn;try{cn=new Intl.DisplayNames(['es'],{type:'region'})}catch(e){}
+const pais=c=>{try{return cn?cn.of(c):c}catch(e){return c}};
+const tip=$('tip');
+const showTip=(ev,t)=>{tip.style.display='block';tip.textContent=t;const x=Math.min(ev.clientX+12,innerWidth-250);tip.style.left=x+'px';tip.style.top=ev.clientY-38+'px'};
+const hideTip=()=>tip.style.display='none';
+const chg=(a,b,u='%')=>{if(a==null||b==null)return '<span class="ch eq">—</span>';const p=u==='%'?(a?Math.round((b-a)/a*100):0):Math.round(b-a);const c=p>0?'up':p<0?'down':'eq';return `<span class="ch ${c}">${p>0?'▲ +':p<0?'▼ ':''}${p}${u==='%'?' %':''}</span>`};
+
+/* Gráfica de líneas: series=[{y:[...], c:color, w:ancho, n:nombre}], x=etiquetas */
+function lines(svg,x,series,{fmt=v=>fn.format(v),zero=false,tipX=s=>s}={}){
+  const draw=()=>{
+    const W=svg.clientWidth,H=+svg.getAttribute('height'),L=44,R=12,T=12,B=26;
+    const all=series.flatMap(s=>s.y).filter(v=>v!=null);
+    if(!all.length){svg.innerHTML='';return}
+    let mn=zero?0:Math.min(...all),mx=Math.max(...all);if(mn===mx){mn-=1;mx+=1}const pad=(mx-mn)*.08;mn=zero?0:mn-pad;mx+=pad;
+    const X=i=>L+(x.length<2?(W-L-R)/2:i*(W-L-R)/(x.length-1)),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+    const ticks=4,tv=[...Array(ticks+1)].map((_,i)=>mn+(mx-mn)*i/ticks);
+    let g=tv.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262626"/><text x="${L-8}" y="${Y(v)+4}" fill="#8a8a8a" font-size="11" text-anchor="end">${esc(fmt(mx-mn>8?Math.round(v):Math.round(v*10)/10))}</text>`).join('');
+    const step=Math.max(1,Math.ceil(x.length/Math.max(2,Math.floor((W-L-R)/70))));
+    g+=x.map((s,i)=>(i===x.length-1||(i%step===0&&x.length-1-i>=step/2))?`<text x="${X(i)}" y="${H-6}" fill="#8a8a8a" font-size="11" text-anchor="middle">${esc(tipX(s))}</text>`:'').join('');
+    g+=series.map(s=>{let d='',on=false;s.y.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);on=true});
+      const li=s.y.map((v,i)=>[v,i]).filter(p=>p[0]!=null).pop();
+      return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" stroke-linejoin="round" stroke-linecap="round"/>`+(li?`<circle cx="${X(li[1])}" cy="${Y(li[0])}" r="4" fill="${s.c}" stroke="#0e0e0e" stroke-width="2"/>`:'')}).join('');
+    g+=`<line id="xh" y1="${T}" y2="${H-B}" stroke="#6f6f6f" stroke-dasharray="3 3" visibility="hidden"/>`;
+    g+=x.map((s,i)=>`<rect x="${X(i)-Math.max(8,(W-L-R)/x.length/2)}" y="0" width="${Math.max(16,(W-L-R)/x.length)}" height="${H}" fill="transparent" data-i="${i}"/>`).join('');
+    svg.innerHTML=g;
+    svg.onmousemove=ev=>{const i=ev.target.dataset?.i;const xh=svg.querySelector('#xh');if(i==null){hideTip();xh.setAttribute('visibility','hidden');return}
+      xh.setAttribute('x1',X(+i));xh.setAttribute('x2',X(+i));xh.setAttribute('visibility','visible');
+      showTip(ev,tipX(x[i],true)+': '+series.map(s=>(series.length>1?s.n+' ':'')+(s.y[i]==null?'sin dato':fmt(s.y[i]))).join(' · '))};
+    svg.onmouseleave=()=>{hideTip();const xh=svg.querySelector('#xh');xh&&xh.setAttribute('visibility','hidden')};
+  };
+  draw();(svg._ro||(svg._ro=new ResizeObserver(()=>svg._d&&svg._d()))).observe(svg);svg._d=draw;
+}
+function spark(y,c){const W=200,H=30,v=y.filter(a=>a!=null);if(v.length<1)return '';const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
+  let d='',on=false;y.forEach((a,i)=>{if(a==null){on=false;return}d+=(on?'L':'M')+(2+i*(W-4)/Math.max(1,y.length-1)).toFixed(1)+','+(H-3-(a-mn)/r*(H-6)).toFixed(1);on=true});
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+const bars=(el,rows,fmt,col='var(--pul)')=>{const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1);el.innerHTML=rows.length?rows.map(r=>`<div><span>${esc(r[0])}</span><i style="width:${Math.abs(r[1])/mx*100}%;background:${r[2]||col}"></i><span class="num">${esc(fmt(r[1]))}</span></div>`).join(''):'<div class="empty">Sin datos todavía</div>'};
+
+Promise.all([fetch('historial.json').then(r=>r.json()),fetch('indice.json').then(r=>r.json())]).then(([H,I])=>{
+  const D=H.dias,N=H._.nombres,keys=Object.keys(N),X=D.map(d=>d.f),first=D[0],last=D[D.length-1];
+  $('upd').textContent=`${D.length} días guardados, del ${fecha(first.f)} al ${fecha(last.f)}.`;
+  $('lead').textContent=`Cada mañana el observatorio guarda una copia de sus datos. Llevamos ${D.length} días, del ${fecha(first.f)} al ${fecha(last.f)}. Aquí se ve cómo evolucionan las narrativas, los países donde aparecen, el pulso de noticias sobre bulos y, a más largo plazo, el índice de cada país.`;
+  let cur=keys[0];
+  $('tabs').innerHTML=keys.map(k=>`<button data-k="${esc(k)}" aria-pressed="false">${esc(N[k].n)}</button>`).join('');
+  function narr(k){
+    cur=k;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+    const yk=D.map(d=>d.nar[k]?.k??null),yp=D.map(d=>d.nar[k]?.p??null);
+    $('cT').textContent=`${N[k].n}: noticias que encajan en la ventana de 12 semanas`;$('cR').textContent=`${fecha(first.f)} – ${fecha(last.f)}`;
+    $('big').setAttribute('aria-label',`${N[k].n}: de ${yk[0]} a ${yk[yk.length-1]} noticias`);
+    lines($('big'),X,[{y:yk,c:'var(--nar)',w:2.5,n:'noticias'}],{tipX:(s,full)=>fecha(s)});
+    const L=last.nar[k]||{},F=first.nar[k]||{},fcF=D.find(d=>d.nar[k]?.fc!=null)?.nar[k].fc;
+    $('figs').innerHTML=[[fn.format(L.k??0),'noticias hoy',chg(F.k,L.k)],[L.p??0,'países con muestra suficiente',chg(F.p,L.p,'')],[L.fc==null?'—':fn.format(L.fc),'verificaciones en la ventana',chg(fcF,L.fc)],[L.m?f1.format(L.m*100)+' %':'—','de las noticias del mundo, de media',chg(F.m,L.m)]]
+      .map(([v,t,c])=>`<div><b>${v}</b><span>${t}</span><br>${c} <span>desde el ${fecha(first.f)}</span></div>`).join('');
+    $('def').textContent=`Cada día la ventana avanza un día: entran las noticias nuevas y salen las de hace 12 semanas. Por eso una bajada no significa que la narrativa desaparezca, sino que se habla menos de ella que hace tres meses.`;
+    $('pT').textContent=`Países en «${N[k].n}»`;
+    const set=new Set();D.forEach(d=>Object.keys(d.nar[k]?.c||{}).forEach(a=>set.add(a)));
+    const rows=[...set].map(a=>{const y=D.map(d=>{const n=d.nar[k];return n&&n.c[a]!=null&&n.m?n.c[a]/n.m:null});const v=y.filter(z=>z!=null);return {a,y,now:y[y.length-1],f:v[0],inF:first.nar[k]?.c?.[a]!=null,inL:last.nar[k]?.c?.[a]!=null}})
+      .sort((p,q)=>(q.now??-1)-(p.now??-1));
+    $('paises').innerHTML=`<div class="row h"><span>País</span><span class="num">Hoy</span><span class="sp">Evolución</span><span class="num">Cambio</span></div>`+rows.map(r=>`<div class="row"><span>${esc(pais(r.a))}${!r.inF&&r.inL?'<span class="tag in">entra</span>':''}${r.inF&&!r.inL?'<span class="tag out">sale</span>':''}</span><span class="num">${r.now==null?'—':'×'+f1.format(r.now)}</span><span class="sp">${spark(r.y,'var(--nar)')}</span><span class="num">${r.now==null?'':chg(r.f,r.now)}</span></div>`).join('');
+  }
+  $('tabs').onclick=ev=>{const b=ev.target.closest('button');b&&narr(b.dataset.k)};
+  narr(cur);
+
+  const DP=D.filter(d=>d.pulso);
+  lines($('pulso'),DP.map(d=>d.f),[{y:DP.map(d=>d.pulsoM),c:'var(--pul)',n:'pulso'}],{tipX:s=>fecha(s),fmt:v=>f1.format(v)});
+  $('pR').textContent=DP.length?`por 100.000 noticias · desde el ${fecha(DP[0].f)}`:'';
+  const DV=D.filter(d=>d.verif);
+  lines($('verif'),DV.map(d=>d.f),[{y:DV.map(d=>d.verif.total),c:'var(--pul)',n:'verificaciones'}],{tipX:s=>fecha(s)});
+  $('vR').textContent=DV.length?`desde el ${fecha(DV[0].f)}`:'';
+  if(DP.length){const P=DP[DP.length-1].pulso,P0=DP[0].pulso,ok=a=>P[a][1]>=20;
+    bars($('pTop'),Object.keys(P).filter(ok).sort((a,b)=>P[b][0]-P[a][0]).slice(0,10).map(a=>[pais(a),P[a][0]]),v=>fn.format(v));
+    bars($('pCh'),Object.keys(P).filter(a=>ok(a)&&P0[a]).map(a=>[pais(a),P[a][0]-P0[a][0]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,10).map(r=>[...r,r[1]>0?'var(--pul)':'#5a6068']),v=>(v>0?'+':'')+fn.format(v));}
+
+  const A=I._.ancla,yrs=[...Array(A.anios[1]-A.anios[0]+1)].map((_,i)=>A.anios[0]+i);
+  const C=Object.keys(I).filter(a=>a!=='_'&&I[a].h&&I[a].h.length===yrs.length);
+  $('lp').innerHTML=C.map(a=>`<option value="${esc(pais(a))}">`).join('');
+  const byName={};C.forEach(a=>byName[pais(a).toLowerCase()]=a);
+  function idx(a){const s=[{y:A.hw,c:'#8a8a8a',n:'Media mundial',w:2}];if(a)s.push({y:I[a].h,c:'var(--idx)',n:pais(a),w:2.5});
+    lines($('idx'),yrs,s,{tipX:s=>String(s)});
+    $('iT').textContent=a?`${pais(a)} frente a la media mundial`:'Media mundial';
+    $('iR').textContent=a?`${I[a].h[0]} en 2000 → ${I[a].h[yrs.length-1]} en 2025`:`${A.hw[0]} en 2000 → ${A.hw[A.hw.length-1]} en 2025`;
+    $('iL').innerHTML=s.map(x=>`<span><i style="background:${x.c}"></i>${esc(x.n)}</span>`).join('');}
+  $('q').oninput=()=>{const a=byName[$('q').value.trim().toLowerCase()];if(a||!$('q').value.trim())idx(a)};
+  idx(null);
+  const dif=C.map(a=>[pais(a),I[a].h[yrs.length-1]-I[a].h[0]]);
+  bars($('iUp'),dif.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10).map(r=>[...r,'var(--idx)']),v=>'+'+v);
+  bars($('iDn'),dif.filter(r=>r[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,10).map(r=>[...r,'#5a6068']),v=>String(v));
+
+  $('days').innerHTML=[...D].map((d,i)=>{if(!i)return `<div><b>${esc(fecha(d.f))}</b><span class="q">Primera copia guardada. Ventana ${esc(d.periodo||'')}.</span></div>`;
+    const p=D[i-1],m=[];keys.forEach(k=>{const a=new Set(Object.keys(p.nar[k]?.c||{})),b=new Set(Object.keys(d.nar[k]?.c||{}));
+      const inn=[...b].filter(x=>!a.has(x)),out=[...a].filter(x=>!b.has(x));
+      if(inn.length||out.length)m.push(`${esc(N[k].n)}: `+[...inn.map(x=>`<span class="in">+ ${esc(pais(x))}</span>`),...out.map(x=>`<span class="out">− ${esc(pais(x))}</span>`)].join(', '))});
+    return `<div><b>${esc(fecha(d.f))}</b><span><span class="q">Ventana ${esc(d.periodo||'')}.</span> ${m.length?m.join(' · '):'<span class="q">Ningún país entra ni sale.</span>'}</span></div>`}).reverse().join('');
+}).catch(e=>{$('lead').textContent='No se pudo cargar el historial de datos.';console.error(e)});
+}
+</script>
+</body>
+</html>

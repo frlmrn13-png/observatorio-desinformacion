@@ -63,5 +63,20 @@ if V:
     except Exception as e: errores.append(f'verificaciones: no se puede leer datos/gdelt.json ({e})')
 else: avisos.append('sin bloque de verificaciones')
 if not G.get('pulso'): avisos.append('sin pulso de desinformación')
+# Historial de los datos: no se pierde ningún día y el último coincide con narrativas.json
+try:
+    import os
+    if os.path.exists('historial.json'):
+        hist = json.load(open('historial.json'))['dias']
+        try: hprev = json.loads(subprocess.run(['git', 'show', 'HEAD:historial.json'], capture_output=True, text=True).stdout or '{}').get('dias') or []
+        except Exception: hprev = []
+        if len(hist) < len(hprev): errores.append(f'historial: se perderían días ({len(hprev)} -> {len(hist)})')
+        if {d['f'] for d in hprev} - {d['f'] for d in hist}: errores.append('historial: falta algún día que ya estaba guardado')
+        ult = hist[-1]['nar'] if hist else {}
+        for k, N in nar.items():
+            if k == '_': continue
+            if k in ult and ult[k]['k'] != sum((N.get('k') or {}).values()): errores.append(f'historial: el último día de {k} no coincide con narrativas.json')
+    else: avisos.append('sin historial.json')
+except Exception as e: errores.append(f'historial: no se puede leer historial.json ({e})')
 print(json.dumps({'errores': errores, 'avisos': avisos}, ensure_ascii=False, indent=1))
 sys.exit(1 if errores else 0)
