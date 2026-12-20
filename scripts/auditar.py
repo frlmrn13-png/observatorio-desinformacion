@@ -72,7 +72,9 @@ try:
         except Exception: hprev = []
         if len(hist) < len(hprev): errores.append(f'historial: se perderían días ({len(hprev)} -> {len(hist)})')
         if {d['f'] for d in hprev} - {d['f'] for d in hist}: errores.append('historial: falta algún día que ya estaba guardado')
-        ult = hist[-1]['nar'] if hist else {}
+        import datetime
+        hoy = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).date().isoformat()
+        ult = hist[-1]['nar'] if hist and hist[-1]['f'] == hoy else {}  # solo se compara si ya está la copia de hoy
         for k, N in nar.items():
             if k == '_': continue
             if k in ult and ult[k]['k'] != sum((N.get('k') or {}).values()): errores.append(f'historial: el último día de {k} no coincide con narrativas.json')
