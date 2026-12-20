@@ -117,7 +117,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;color:var(--mut);fon
   <div class="days" id="days"></div>
 </div></section>
 
-<footer><div class="wrap">Datos: <a href="historial.json">historial.json</a> (una copia por día de <code>narrativas.json</code>, que genera <code>scripts/historial.py</code> en la actualización diaria) e <a href="indice.json">indice.json</a>. Fuentes originales: GDELT GKG 2.1, ClaimReview (Data Commons), V-Dem Digital Society Project v8 y RSF. <span id="upd"></span></div></footer>
+<footer><div class="wrap">Datos: <a href="historial.json">historial.json</a> (copias diarias de <code>narrativas.json</code> generadas con <code>scripts/historial.py</code>; los días posteriores se leen del registro del repositorio, donde cada actualización diaria guarda la suya) e <a href="indice.json">indice.json</a>. Fuentes originales: GDELT GKG 2.1, ClaimReview (Data Commons), V-Dem Digital Society Project v8 y RSF. <span id="upd"></span></div></footer>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -164,7 +164,25 @@ function spark(y,c){const W=200,H=30,v=y.filter(a=>a!=null);if(v.length<1)return
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 const bars=(el,rows,fmt,col='var(--pul)')=>{const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1);el.innerHTML=rows.length?rows.map(r=>`<div><span>${esc(r[0])}</span><i style="width:${Math.abs(r[1])/mx*100}%;background:${r[2]||col}"></i><span class="num">${esc(fmt(r[1]))}</span></div>`).join(''):'<div class="empty">Sin datos todavía</div>'};
 
-Promise.all([fetch('historial.json').then(r=>r.json()),fetch('indice.json').then(r=>r.json())]).then(([H,I])=>{
+/* Días nuevos: historial.json es la base; los días posteriores se leen del registro público del repositorio,
+   donde cada actualización diaria guarda su narrativas.json. Si GitHub no responde, se muestra la base. */
+const REPO='frlmrn13-png/observatorio-desinformacion';
+const diaMadrid=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date(iso));
+function copia(nar,f,h){const G=nar._||{},d={f,h,periodo:G.periodo,nar:{}};
+  for(const k in nar){if(k==='_')continue;const N=nar[k],c=N.c||{},kc=N.k||{};
+    d.nar[k]={k:Object.values(kc).reduce((a,b)=>a+b,0),p:Object.keys(c).length,m:N.m?+N.m:null,fc:N.fc?N.fc.n:null,c,kc}}
+  if(G.pulso){d.pulso=G.pulso;d.pulsoM=G.pulsoM?+G.pulsoM:null}
+  if(G.verif)d.verif={total:G.verif.total,regiones:G.verif.regiones};return d}
+async function nuevos(H){
+  const D=H.dias,ult=D.length?D[D.length-1].f:'2026-12-01';
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/commits?path=narrativas.json&per_page=100&since=${ult}T00:00:00Z`);if(!r.ok)return H;
+    const cs=await r.json(),porDia={};
+    for(const c of cs){const f=diaMadrid(c.commit.author.date);if(f>ult&&!porDia[f])porDia[f]=c.sha}
+    const fs=Object.keys(porDia).sort().slice(-60);
+    const extra=await Promise.all(fs.map(f=>fetch(`https://raw.githubusercontent.com/${REPO}/${porDia[f]}/narrativas.json`).then(r=>r.ok?r.json():null).then(n=>n&&copia(n,f,porDia[f].slice(0,7))).catch(()=>null)));
+    H.dias=D.concat(extra.filter(Boolean));}catch(e){}
+  return H}
+Promise.all([fetch('historial.json').then(r=>r.json()).then(nuevos),fetch('indice.json').then(r=>r.json())]).then(([H,I])=>{
   const D=H.dias,N=H._.nombres,keys=Object.keys(N),X=D.map(d=>d.f),first=D[0],last=D[D.length-1];
   $('upd').textContent=`${D.length} días guardados, del ${fecha(first.f)} al ${fecha(last.f)}.`;
   $('lead').textContent=`Cada mañana el observatorio guarda una copia de sus datos. Llevamos ${D.length} días, del ${fecha(first.f)} al ${fecha(last.f)}. Aquí se ve cómo evolucionan las narrativas, los países donde aparecen, el pulso de noticias sobre bulos y, a más largo plazo, el índice de cada país.`;

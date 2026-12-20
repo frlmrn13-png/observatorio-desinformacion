@@ -31,7 +31,7 @@ Salen de un sondeo de los informes mensuales de [EDMO](https://edmo.eu/) n.º 3,
 
 ## Historial de los datos
 
-`historial.html` muestra cómo cambian los datos con el tiempo: noticias y países por narrativa, cuota de cada país frente a la media mundial, pulso y verificaciones día a día, y la evolución del índice de cada país de 2000 a 2025 (escala fija, campo `h` de `indice.json`). Lee `historial.json`, que guarda una copia por día de las cifras de `narrativas.json` (más las ediciones del índice vigentes). La rutina diaria ejecuta `python3 scripts/historial.py` después de `nar.py`, y `auditar.py` comprueba que no se pierde ningún día y que el último coincide con `narrativas.json`. `python3 scripts/historial.py --reconstruir` rehace el historial desde el registro de git (necesita el historial completo).
+`historial.html` muestra cómo cambian los datos con el tiempo: noticias y países por narrativa, cuota de cada país frente a la media mundial, pulso y verificaciones día a día, y la evolución del índice de cada país de 2000 a 2025 (escala fija, campo `h` de `indice.json`). Lee `historial.json`, que guarda una copia por día de las cifras de `narrativas.json` (más las ediciones del índice vigentes). Los días posteriores a la última copia de `historial.json` la página los lee sola del registro público del repositorio (API de GitHub), porque cada actualización diaria guarda allí su `narrativas.json`; así el historial crece cada día sin tocar la rutina. Para consolidarlos en el fichero, ejecutar `python3 scripts/historial.py --reconstruir` con el historial completo de git. `auditar.py` comprueba que `historial.json` no pierde días. `python3 scripts/historial.py --reconstruir` rehace el historial desde el registro de git (necesita el historial completo).
 
 ## Estructura
 
@@ -53,7 +53,7 @@ Cada día a las 7:58 (hora de Madrid) una tarea automática:
 
 1. `scripts/actualizar_gdelt.py` descarga de GDELT la cobertura por país, los totales, el pulso y los titulares de cada narrativa (últimas 12 semanas), y después las verificaciones del feed ClaimReview. Si alguna parte falla, conserva su dato anterior.
 2. Un agente comprueba si EDMO, RSF o V-Dem han publicado datos nuevos y lo avisa para revisión humana; no los incorpora solo.
-3. `scripts/nar.py` regenera `narrativas.json`, con el desglose por regiones, las verificaciones y el pulso, y `scripts/historial.py` añade la copia del día a `historial.json`.
+3. `scripts/nar.py` regenera `narrativas.json`, con el desglose por regiones, las verificaciones y el pulso. Cada commit diario queda como una copia más en `historial.html`.
 4. `scripts/auditar.py` valida los datos (códigos de país, rangos, enlaces, que no se pierda cobertura) y un agente auditor independiente revisa el diff.
 5. Solo si las dos auditorías aprueban, se hace commit en `main` y Vercel publica.
 
